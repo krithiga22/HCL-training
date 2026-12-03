@@ -20,6 +20,9 @@ public class Student {
         System.out.println("Department: " + department);
         System.out.println("Marks: " + marks);
     }
+    public boolean isPassed() {
+    return marks >= 50;
+    }
 
     public static void main(String[] args) {
         Student student = new Student(
@@ -27,5 +30,6 @@ public class Student {
         );
 
         student.displayStudent();
+        System.out.println("Result: " +(student.isPassed() ? "Passed" : "Failed"));
     }
 }
