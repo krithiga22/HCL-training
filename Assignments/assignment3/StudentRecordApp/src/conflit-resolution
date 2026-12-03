@@ -1,0 +1,43 @@
+
+# Merge Conflict Resolution
+
+## Objective
+To understand and resolve merge conflicts using Git.
+
+## Conflict Created
+Two branches modified the same Project Status
+line in README.md.
+
+Branches:
+- main
+- feature/update-project-status
+
+## Reason for Conflict
+Both branches changed the same line with
+different content.
+
+## Resolution
+Opened README.md in VS Code and manually
+resolved the conflict.
+
+Removed Git conflict markers and retained
+a combined final status.
+
+## Commands Used
+
+git switch -c feature/update-project-status
+git add .
+git commit -m "Update project status"
+
+git switch main
+git add .
+git commit -m "Update project status in main"
+
+git merge feature/update-project-status
+
+git add .
+git commit -m "Resolve README merge conflict"
+
+## Result
+The merge conflict was successfully resolved.
+Both branch histories are preserved.
