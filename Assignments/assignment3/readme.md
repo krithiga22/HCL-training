@@ -32,3 +32,4 @@ java -cp src Student
 - Merging
 - Merge conflict resolution
 - Remote repository operations
+Project Status: Main branch update
