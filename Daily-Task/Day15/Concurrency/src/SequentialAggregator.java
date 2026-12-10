@@ -1,4 +1,4 @@
-//package Day15.Concurrency.src;
+package Day15.Concurrency.src;
 public class SequentialAggregator {
     public static void main(String[] args) throws InterruptedException {
 

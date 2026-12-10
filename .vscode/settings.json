@@ -10,5 +10,16 @@
       "name": "JavaSE-17",
       "path": "C:\\Program Files\\Java\\jdk-17"
     }
+  ],
+  "java.debug.settings.onBuildFailureProceed": true,
+  "java.project.sourcePaths": [
+    "Daily-Task/Day6/src/main/java",
+    "Daily-Task/Day10/src",
+    "Daily-Task",
+    "Assignments/assignment3/StudentRecordApp/src",
+    "Assignments/assignment2/src",
+    "Assignments/assignment1/src",
+    "Assignments/assignment 2/src",
+    "Assignments/Assignment4/src/main/java/com/assignment"
   ]
 }
