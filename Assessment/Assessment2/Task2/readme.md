@@ -467,8 +467,7 @@ department: IT
 
 **Result:** The inserted record is permanently saved using COMMIT.
 
-**B. ROLLBACK**
-
+**B. ROLLBACK*
 ```sql
 START TRANSACTION;
 

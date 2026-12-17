@@ -1,11 +1,3 @@
-
--- ============================================================
--- ASSESSMENT 2 - QUESTION 2
--- ONLINE COURSE ENROLLMENT AND ANALYTICS MANAGEMENT SYSTEM
--- Database: MySQL 8.0
--- ============================================================
-
-
 -- ============================================================
 -- TASK 1: CREATE DATABASE AND FOUR TABLES
 -- ============================================================
@@ -352,8 +344,3 @@ LEFT JOIN Payment p
     ON e.enrollment_id = p.enrollment_id
 WHERE p.payment_status IS NULL
    OR p.payment_status <> 'Paid';
-
-
--- ============================================================
--- END OF ASSESSMENT 2 - QUESTION 2
--- ============================================================
