@@ -1,0 +1,357 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Day 26 - Student Management API",
+    "description" : "Student CRUD REST API with Bean Validation, custom @ValidDepartment, ProblemDetail error handling, and MySQL persistence.",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Local Development Server"
+  } ],
+  "tags" : [ {
+    "name" : "Students",
+    "description" : "Student CRUD REST endpoints with validation and ProblemDetail responses"
+  } ],
+  "paths" : {
+    "/api/students/{id}" : {
+      "get" : {
+        "tags" : [ "Students" ],
+        "summary" : "Get student by ID",
+        "description" : "Returns a single student by ID or 404 ProblemDetail if not found.",
+        "operationId" : "getStudentById",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive student ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 1
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Student found",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid student ID (must be positive integer)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Student not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Students" ],
+        "summary" : "Update student",
+        "description" : "Updates an existing student by ID while checking unique email.",
+        "operationId" : "updateStudent",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive student ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 1
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Student updated successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation error or invalid student ID",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Student not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Duplicate student email",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Students" ],
+        "summary" : "Delete student",
+        "description" : "Deletes an existing student by ID.",
+        "operationId" : "deleteStudent",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Positive student ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "minimum" : 1
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Student deleted successfully"
+          },
+          "400" : {
+            "description" : "Invalid student ID (must be positive integer)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Student not found",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/students" : {
+      "get" : {
+        "tags" : [ "Students" ],
+        "summary" : "Get all students",
+        "description" : "Returns all student records stored in MySQL.",
+        "operationId" : "getAllStudents",
+        "responses" : {
+          "200" : {
+            "description" : "Students retrieved successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StudentResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Students" ],
+        "summary" : "Create student",
+        "description" : "Validates request payload, enforces unique email, and creates a student.",
+        "operationId" : "createStudent",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StudentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Student created successfully",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Validation error (invalid fields or department)",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "Duplicate student email",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "StudentRequest" : {
+        "type" : "object",
+        "description" : "Request payload for creating or updating a student",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "Full name of the student",
+            "example" : "Ananya Sharma",
+            "maxLength" : 100,
+            "minLength" : 2
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "description" : "Unique student email address",
+            "example" : "ananya.sharma@example.com",
+            "maxLength" : 150,
+            "minLength" : 0
+          },
+          "department" : {
+            "type" : "string",
+            "description" : "Academic department code (validated case-insensitively and normalized to uppercase)",
+            "enum" : [ "CSE", "IT", "ECE", "EEE", "MECH", "CIVIL" ],
+            "example" : "CSE",
+            "maxLength" : 20,
+            "minLength" : 2
+          },
+          "age" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Student age in years (must be positive)",
+            "example" : 21,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "age", "department", "email", "name" ]
+      },
+      "StudentResponse" : {
+        "type" : "object",
+        "description" : "Student record returned by the API",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Auto-generated student ID",
+            "example" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Full name of the student",
+            "example" : "Ananya Sharma"
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Student email address",
+            "example" : "ananya.sharma@example.com"
+          },
+          "department" : {
+            "type" : "string",
+            "description" : "Academic department code",
+            "example" : "CSE"
+          },
+          "age" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Student age in years",
+            "example" : 21
+          }
+        }
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "properties" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "Day 26 - Student Management API",
+    "description": "Covers CRUD operations, Bean Validation, @ValidDepartment, DuplicateEmailException (409 ProblemDetail), and StudentNotFoundException (404 ProblemDetail).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Student (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ananya Sharma\",\n  \"email\": \"ananya.sharma@example.com\",\n  \"department\": \"CSE\",\n  \"age\": 21\n}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "2. Validation & Custom @ValidDepartment Error (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"department\": \"BIO\",\n  \"age\": -5\n}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "3. Duplicate Email Conflict (409 Conflict ProblemDetail)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Another Student\",\n  \"email\": \"ananya.sharma@example.com\",\n  \"department\": \"IT\",\n  \"age\": 22\n}"
+        },
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "4. Get All Students (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students"
+      }
+    },
+    {
+      "name": "5. Get Student By ID (200 OK)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/1"
+      }
+    },
+    {
+      "name": "6. Get Missing Student (404 Not Found ProblemDetail)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/students/999"
+      }
+    },
+    {
+      "name": "7. Update Student (200 OK)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ananya R Sharma\",\n  \"email\": \"ananya.r@example.com\",\n  \"department\": \"IT\",\n  \"age\": 22\n}"
+        },
+        "url": "{{baseUrl}}/api/students/1"
+      }
+    },
+    {
+      "name": "8. Delete Student (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/students/1"
+      }
+    }
+  ]
+}
