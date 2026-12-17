@@ -1,0 +1,11 @@
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\controller\StudentController.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\dto\StudentPatchRequest.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\dto\StudentRequest.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\dto\StudentResponse.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\entity\Student.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\exception\GlobalExceptionHandler.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\exception\InvalidRequestException.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\exception\StudentNotFoundException.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\repository\StudentRepository.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\service\StudentService.java
+D:\hcl-training\Assignments\assignment6\StudentManagement\src\main\java\com\example\studentmanagement\StudentManagementApplication.java

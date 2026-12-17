@@ -1,0 +1,12 @@
+com\example\studentmanagement\entity\Student.class
+com\example\studentmanagement\dto\StudentRequest.class
+com\example\studentmanagement\exception\StudentNotFoundException.class
+com\example\studentmanagement\controller\StudentController.class
+com\example\studentmanagement\exception\InvalidRequestException.class
+com\example\studentmanagement\StudentManagementApplication.class
+com\example\studentmanagement\service\StudentService.class
+com\example\studentmanagement\dto\StudentResponse.class
+com\example\studentmanagement\repository\StudentRepository.class
+com\example\studentmanagement\exception\GlobalExceptionHandler$ErrorResponse.class
+com\example\studentmanagement\exception\GlobalExceptionHandler.class
+com\example\studentmanagement\dto\StudentPatchRequest.class
