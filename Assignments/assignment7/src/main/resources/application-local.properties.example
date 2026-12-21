@@ -1,0 +1,2 @@
+# Copy to application-local.properties (gitignored) and provide a random key (32+ bytes)
+jwt.secret=replace-with-your-own-32-byte-secret-key
