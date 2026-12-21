@@ -2,6 +2,7 @@
 
 > **Note:** No trainer-supplied files were present inside `Day31`, so these 3 examples represent common AI-generated Spring Security configuration flaws for practice. You can replace `SecurityConfigFlawed.java` in any folder if your trainer provides specific snippets.
 
+
 ## Structure
 ```text
 Day31/
