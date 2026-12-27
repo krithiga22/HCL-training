@@ -1,0 +1,15 @@
+#Sun Dec 27 15:30:30 IST 2026
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\StudentManagementApplication.java=1797500306238
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\dto\\StudentRequest.java=1797500306246
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\dto\\StudentResponse.java=1797500306248
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\entity\\Student.java=1797500306252
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\exception\\GlobalExceptionHandler.java=1797500306255
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\exception\\InvalidRequestException.java=1797500306257
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\exception\\StudentNotFoundException.java=1797500306259
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\repository\\StudentRepository.java=1797500306260
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\service\\GradeCalculator.java=1798300414010
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\main\\java\\com\\example\\studentmanagement\\service\\StudentService.java=1797500306264
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\test\\java\\com\\example\\studentmanagement\\StudentControllerIntegrationTest.java=1797500306274
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\test\\java\\com\\example\\studentmanagement\\service\\GradeCalculatorTest.java=1798300414482
+D\:\\hcl-training\\Assignments\\assignment8\\StudentManagement\\src\\test\\java\\com\\example\\studentmanagement\\service\\StudentServiceTest.java=1798363291550
+configuration*?=392F6B1E43FF58D7568030CDD26EF78F9C75EE45
