@@ -1,0 +1,4 @@
+com\example\studentmanagement\StudentControllerIntegrationTest.class
+com\example\studentmanagement\service\GradeCalculatorTest.class
+com\example\studentmanagement\service\StudentServiceTest.class
+com\example\studentmanagement\LoggingAndMonitoringTest.class

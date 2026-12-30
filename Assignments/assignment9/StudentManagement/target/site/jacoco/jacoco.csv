@@ -1,0 +1,15 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+StudentManagement,com.example.studentmanagement.service,GradeCalculator,0,26,0,8,0,8,0,6,0,2
+StudentManagement,com.example.studentmanagement.service,StudentService,15,256,7,9,3,66,7,12,0,11
+StudentManagement,com.example.studentmanagement.exception,InvalidRequestException,0,4,0,0,0,2,0,1,0,1
+StudentManagement,com.example.studentmanagement.exception,GlobalExceptionHandler.ErrorResponse,0,21,0,0,0,1,0,1,0,1
+StudentManagement,com.example.studentmanagement.exception,GlobalExceptionHandler,35,120,1,1,8,22,4,8,3,8
+StudentManagement,com.example.studentmanagement.exception,StudentNotFoundException,0,5,0,0,0,2,0,1,0,1
+StudentManagement,com.example.studentmanagement,StudentManagementApplication,11,7,0,0,4,2,1,2,1,2
+StudentManagement,com.example.studentmanagement.dto,StudentResponse,3,33,0,0,2,12,1,6,1,6
+StudentManagement,com.example.studentmanagement.dto,StudentRequest,0,31,0,0,0,14,0,9,0,9
+StudentManagement,com.example.studentmanagement.dto,StudentPatchRequest,8,23,0,0,4,10,2,7,2,7
+StudentManagement,com.example.studentmanagement.entity,Student,0,49,0,0,0,21,0,11,0,11
+StudentManagement,com.example.studentmanagement.controller,StudentController,0,48,0,0,0,11,0,7,0,7
+StudentManagement,com.example.studentmanagement.logging,LogSanitizer,2,47,4,8,1,10,4,5,0,3
+StudentManagement,com.example.studentmanagement.logging,CorrelationIdFilter,0,71,1,3,0,18,1,4,0,3

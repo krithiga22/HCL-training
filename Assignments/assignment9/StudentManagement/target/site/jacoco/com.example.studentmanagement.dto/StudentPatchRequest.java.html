@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StudentPatchRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">StudentManagement</a> &gt; <a href="index.source.html" class="el_package">com.example.studentmanagement.dto</a> &gt; <span class="el_source">StudentPatchRequest.java</span></div><h1>StudentPatchRequest.java</h1><pre class="source lang-java linenums">package com.example.studentmanagement.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+
+@Schema(description = &quot;Request payload for partially updating a student (only supplied fields are validated and updated)&quot;)
+public class StudentPatchRequest {
+
+    @Schema(description = &quot;Updated full name of the student (optional)&quot;, example = &quot;Ananya R Sharma&quot;)
+    @Pattern(regexp = &quot;.*\\S.*&quot;, message = &quot;Name must not be blank&quot;)
+    private String name;
+
+    @Schema(description = &quot;Updated email address of the student (optional)&quot;, example = &quot;ananya.new@example.com&quot;)
+    @Pattern(regexp = &quot;.*\\S.*&quot;, message = &quot;Email must not be blank&quot;)
+    @Email(message = &quot;Email must be valid&quot;)
+    private String email;
+
+    @Schema(description = &quot;Updated academic department (optional)&quot;, example = &quot;Information Technology&quot;)
+    @Pattern(regexp = &quot;.*\\S.*&quot;, message = &quot;Department must not be blank&quot;)
+    private String department;
+
+    @Schema(description = &quot;Updated age in years (optional, minimum 1)&quot;, example = &quot;22&quot;)
+    @Min(value = 1, message = &quot;Age must be at least 1&quot;)
+    private Integer age;
+
+<span class="fc" id="L28">    public StudentPatchRequest() {</span>
+<span class="fc" id="L29">    }</span>
+
+    public String getName() {
+<span class="fc" id="L32">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="nc" id="L36">        this.name = name;</span>
+<span class="nc" id="L37">    }</span>
+
+    public String getEmail() {
+<span class="fc" id="L40">        return email;</span>
+    }
+
+    public void setEmail(String email) {
+<span class="fc" id="L44">        this.email = email;</span>
+<span class="fc" id="L45">    }</span>
+
+    public String getDepartment() {
+<span class="fc" id="L48">        return department;</span>
+    }
+
+    public void setDepartment(String department) {
+<span class="nc" id="L52">        this.department = department;</span>
+<span class="nc" id="L53">    }</span>
+
+    public Integer getAge() {
+<span class="fc" id="L56">        return age;</span>
+    }
+
+    public void setAge(Integer age) {
+<span class="fc" id="L60">        this.age = age;</span>
+<span class="fc" id="L61">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

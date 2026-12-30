@@ -1,0 +1,32 @@
+# Assignment 9 — Sample Sanitized Log Extract
+# Captured from actual `mvn -o test` run of StudentManagement (2026-12-30).
+# Verified: NO passwords, NO tokens, NO raw emails, NO raw rejected request bodies.
+
+# --- 1. Application Startup (INFO) ---
+2026-12-30T08:49:43.854+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Starting LoggingAndMonitoringTest using Java 21.0.12
+2026-12-30T08:50:16.729+05:30 INFO  [corr=SYSTEM] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T08:50:17.333+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Started LoggingAndMonitoringTest in 36.068 seconds
+
+# --- 2. Create Student with Reused Correlation ID & Masked Email (INFO) ---
+2026-12-30T08:50:19.952+05:30 INFO  [corr=a9-create-001] [main] c.e.s.service.StudentService - Created student id=1 department=CSE email=a*****@example.com
+2026-12-30T08:50:20.192+05:30 INFO  [corr=a9-create-001] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=201 durationMs=1954
+
+# --- 3. Request with Auto-Generated UUID Correlation ID (INFO) ---
+2026-12-30T08:50:21.085+05:30 INFO  [corr=25b4e045-df0f-46c6-96db-545b6039d878] [main] c.e.s.service.StudentService - Retrieved student list count=1
+2026-12-30T08:50:21.120+05:30 INFO  [corr=25b4e045-df0f-46c6-96db-545b6039d878] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students status=200 durationMs=885
+
+# --- 4. Validation Failure — Field Names Only, No Raw Payload (WARN) ---
+2026-12-30T08:50:21.170+05:30 WARN  [corr=a9-validation-002] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[name, age, email]
+2026-12-30T08:50:21.245+05:30 INFO  [corr=a9-validation-002] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=400 durationMs=118
+
+# --- 5. Unexpected Service Failure — Token Redacted, Origin Logged (ERROR) ---
+2026-12-30T08:50:21.582+05:30 ERROR [corr=a9-error-003] [main] c.e.s.e.GlobalExceptionHandler - Unexpected service failure errorType=RuntimeException message=Downstream error token=[REDACTED] origin=com.example.studentmanagement.service.StudentService.getStudentById(StudentService.java:40)
+2026-12-30T08:50:21.588+05:30 INFO  [corr=a9-error-003] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/999 status=500 durationMs=49
+
+# --- 6. Basic Monitoring Endpoints (INFO) ---
+2026-12-30T08:50:21.806+05:30 INFO  [corr=d3b4fe44-c966-4f32-88db-92e94e3f6589] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/health status=200 durationMs=213
+2026-12-30T08:50:21.830+05:30 INFO  [corr=a3ee3f9e-35a9-43c3-81b1-bfbb8aa2b7eb] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/metrics status=200 durationMs=18
+
+# --- 7. Missing Resource & Empty Partial Update (WARN) ---
+2026-12-30T08:50:23.336+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=99
+2026-12-30T08:50:23.407+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Empty partial update rejected for student id=1

@@ -1,0 +1,263 @@
+2026-12-30T08:49:43.383+05:30 INFO  [corr=SYSTEM] [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.2.Final
+2026-12-30T08:49:43.854+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Starting LoggingAndMonitoringTest using Java 21.0.12 with PID 17288 (started by krith in D:\hcl-training\Assignments\assignment9\StudentManagement)
+2026-12-30T08:49:43.857+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - No active profile set, falling back to 1 default profile: "default"
+2026-12-30T08:49:49.720+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-30T08:49:50.059+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 288 ms. Found 1 JPA repository interface.
+2026-12-30T08:49:53.377+05:30 INFO  [corr=SYSTEM] [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-30T08:49:53.719+05:30 INFO  [corr=SYSTEM] [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-30T08:49:53.902+05:30 INFO  [corr=SYSTEM] [main] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-12-30T08:49:55.555+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-30T08:49:55.693+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-30T08:49:57.041+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:student_management_test user=SA
+2026-12-30T08:49:57.048+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-30T08:49:57.515+05:30 INFO  [corr=SYSTEM] [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-30T08:50:02.723+05:30 INFO  [corr=SYSTEM] [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-30T08:50:02.921+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:50:10.843+05:30 WARN  [corr=SYSTEM] [main] o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-30T08:50:16.676+05:30 INFO  [corr=SYSTEM] [main] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-30T08:50:16.678+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-30T08:50:16.729+05:30 INFO  [corr=SYSTEM] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T08:50:16.812+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 133 ms
+2026-12-30T08:50:17.333+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Started LoggingAndMonitoringTest in 36.068 seconds (process running for 44.269)
+2026-12-30T08:50:19.952+05:30 INFO  [corr=a9-create-001] [main] c.e.s.service.StudentService - Created student id=1 department=CSE email=a*****@example.com
+2026-12-30T08:50:20.192+05:30 INFO  [corr=a9-create-001] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=201 durationMs=1954
+2026-12-30T08:50:21.085+05:30 INFO  [corr=25b4e045-df0f-46c6-96db-545b6039d878] [main] c.e.s.service.StudentService - Retrieved student list count=1
+2026-12-30T08:50:21.120+05:30 INFO  [corr=25b4e045-df0f-46c6-96db-545b6039d878] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students status=200 durationMs=885
+2026-12-30T08:50:21.170+05:30 WARN  [corr=a9-validation-002] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[name, age, email]
+2026-12-30T08:50:21.245+05:30 INFO  [corr=a9-validation-002] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=400 durationMs=118
+2026-12-30T08:50:21.582+05:30 ERROR [corr=a9-error-003] [main] c.e.s.e.GlobalExceptionHandler - Unexpected service failure errorType=RuntimeException message=Downstream error token=[REDACTED] origin=com.example.studentmanagement.service.StudentService.getStudentById(StudentService.java:40)
+2026-12-30T08:50:21.588+05:30 INFO  [corr=a9-error-003] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/999 status=500 durationMs=49
+2026-12-30T08:50:21.806+05:30 INFO  [corr=d3b4fe44-c966-4f32-88db-92e94e3f6589] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/health status=200 durationMs=213
+2026-12-30T08:50:21.830+05:30 INFO  [corr=a3ee3f9e-35a9-43c3-81b1-bfbb8aa2b7eb] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/metrics status=200 durationMs=18
+2026-12-30T08:50:21.853+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Assignment 9 verification run finished safely
+2026-12-30T08:50:23.336+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=99
+2026-12-30T08:50:23.407+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Empty partial update rejected for student id=1
+2026-12-30T08:50:23.447+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Deleted student id=4
+2026-12-30T08:50:23.466+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Created student id=5 department=ECE email=k*****@example.com
+2026-12-30T08:50:23.476+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=404
+2026-12-30T08:50:23.488+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Retrieved student list count=2
+2026-12-30T08:50:23.503+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Updated student id=3 department=CSE email=n*****@example.com
+2026-12-30T08:50:23.514+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Patched student id=7 department=IT email=p*****@example.com
+2026-12-30T08:50:23.532+05:30 INFO  [corr=SYSTEM] [main] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.example.studentmanagement.StudentControllerIntegrationTest]: StudentControllerIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T08:50:23.549+05:30 INFO  [corr=SYSTEM] [main] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.example.studentmanagement.StudentManagementApplication for test class com.example.studentmanagement.StudentControllerIntegrationTest
+2026-12-30T08:50:23.676+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentControllerIntegrationTest - Starting StudentControllerIntegrationTest using Java 21.0.12 with PID 17288 (started by krith in D:\hcl-training\Assignments\assignment9\StudentManagement)
+2026-12-30T08:50:23.678+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentControllerIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-12-30T08:50:25.271+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-30T08:50:25.316+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 41 ms. Found 1 JPA repository interface.
+2026-12-30T08:50:25.833+05:30 INFO  [corr=SYSTEM] [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-30T08:50:25.841+05:30 INFO  [corr=SYSTEM] [main] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-12-30T08:50:25.886+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-30T08:50:25.890+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+2026-12-30T08:50:25.894+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:student_management_test user=SA
+2026-12-30T08:50:25.897+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Start completed.
+2026-12-30T08:50:25.899+05:30 INFO  [corr=SYSTEM] [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-30T08:50:26.062+05:30 INFO  [corr=SYSTEM] [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-30T08:50:26.078+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:50:26.798+05:30 WARN  [corr=SYSTEM] [main] o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-30T08:50:28.436+05:30 INFO  [corr=SYSTEM] [main] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-30T08:50:28.437+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-30T08:50:28.465+05:30 INFO  [corr=SYSTEM] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T08:50:28.502+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 65 ms
+2026-12-30T08:50:28.647+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentControllerIntegrationTest - Started StudentControllerIntegrationTest in 5.078 seconds (process running for 55.584)
+2026-12-30T08:50:28.800+05:30 WARN  [corr=c84b9998-64f8-4554-a7a8-9499a24f2b7f] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[email, age, department, name]
+2026-12-30T08:50:28.871+05:30 INFO  [corr=c84b9998-64f8-4554-a7a8-9499a24f2b7f] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=400 durationMs=162
+2026-12-30T08:50:28.901+05:30 INFO  [corr=f3a13ee5-9ad8-42fe-8188-4d2ac7685139] [main] c.e.s.service.StudentService - Created student id=1 department=Computer Science email=a*****@example.com
+2026-12-30T08:50:28.914+05:30 INFO  [corr=f3a13ee5-9ad8-42fe-8188-4d2ac7685139] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=201 durationMs=37
+2026-12-30T08:50:28.953+05:30 INFO  [corr=162ce456-145b-4284-8736-0230fd208fc4] [main] c.e.s.service.StudentService - Retrieved student list count=1
+2026-12-30T08:50:28.970+05:30 INFO  [corr=162ce456-145b-4284-8736-0230fd208fc4] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students status=200 durationMs=27
+2026-12-30T08:50:29.025+05:30 INFO  [corr=79111aa4-4190-4fb4-9553-d796e16d8eba] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/1 status=200 durationMs=27
+2026-12-30T08:50:29.041+05:30 INFO  [corr=d951bcc9-276c-473c-bbc2-db5920b8085d] [main] c.e.s.service.StudentService - Updated student id=1 department=Information Technology email=a*****@example.com
+2026-12-30T08:50:29.043+05:30 INFO  [corr=d951bcc9-276c-473c-bbc2-db5920b8085d] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PUT uri=/api/students/1 status=200 durationMs=15
+2026-12-30T08:50:29.075+05:30 WARN  [corr=af5132bb-11a6-4ed1-aa80-a5f8618e7b4a] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[email]
+2026-12-30T08:50:29.077+05:30 INFO  [corr=af5132bb-11a6-4ed1-aa80-a5f8618e7b4a] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PATCH uri=/api/students/1 status=400 durationMs=31
+2026-12-30T08:50:29.086+05:30 WARN  [corr=99e2287b-1b26-4665-8feb-9425fd7f8988] [main] c.e.s.service.StudentService - Empty partial update rejected for student id=1
+2026-12-30T08:50:29.088+05:30 WARN  [corr=99e2287b-1b26-4665-8feb-9425fd7f8988] [main] c.e.s.e.GlobalExceptionHandler - Invalid request: At least one field must be provided for partial update
+2026-12-30T08:50:29.090+05:30 INFO  [corr=99e2287b-1b26-4665-8feb-9425fd7f8988] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PATCH uri=/api/students/1 status=400 durationMs=8
+2026-12-30T08:50:29.099+05:30 INFO  [corr=b8b8c714-7225-4fe5-aee1-adda016126fb] [main] c.e.s.service.StudentService - Patched student id=1 department=Information Technology email=a*****@example.com
+2026-12-30T08:50:29.103+05:30 INFO  [corr=b8b8c714-7225-4fe5-aee1-adda016126fb] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PATCH uri=/api/students/1 status=200 durationMs=9
+2026-12-30T08:50:29.130+05:30 INFO  [corr=e5c69885-c483-4e53-b39d-eeb82a435ae6] [main] c.e.s.service.StudentService - Deleted student id=1
+2026-12-30T08:50:29.134+05:30 INFO  [corr=e5c69885-c483-4e53-b39d-eeb82a435ae6] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=DELETE uri=/api/students/1 status=204 durationMs=27
+2026-12-30T08:50:29.140+05:30 WARN  [corr=ccfb4498-99a4-41bb-8927-a2608841bee2] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=1
+2026-12-30T08:50:29.142+05:30 WARN  [corr=ccfb4498-99a4-41bb-8927-a2608841bee2] [main] c.e.s.e.GlobalExceptionHandler - Resource not found: Student not found with id: 1
+2026-12-30T08:50:29.145+05:30 INFO  [corr=ccfb4498-99a4-41bb-8927-a2608841bee2] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/1 status=404 durationMs=9
+2026-12-30T08:50:30.748+05:30 INFO  [corr=83f59a18-3443-476d-a06f-16120b438208] [main] o.s.api.AbstractOpenApiResource - Init duration for springdoc-openapi is: 1525 ms
+2026-12-30T08:50:30.966+05:30 INFO  [corr=83f59a18-3443-476d-a06f-16120b438208] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/v3/api-docs status=200 durationMs=1780
+2026-12-30T08:50:31.058+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:50:31.578+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-30T08:50:31.585+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-30T08:50:31.598+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:50:31.602+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown initiated...
+2026-12-30T08:50:31.603+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown completed.
+2026-12-30T08:56:43.942+05:30 INFO  [corr=SYSTEM] [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.2.Final
+2026-12-30T08:56:44.448+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Starting LoggingAndMonitoringTest using Java 21.0.12 with PID 41792 (started by krith in D:\hcl-training\Assignments\assignment9\StudentManagement)
+2026-12-30T08:56:44.457+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - No active profile set, falling back to 1 default profile: "default"
+2026-12-30T08:56:49.996+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-30T08:56:50.355+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 299 ms. Found 1 JPA repository interface.
+2026-12-30T08:56:53.872+05:30 INFO  [corr=SYSTEM] [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-30T08:56:54.267+05:30 INFO  [corr=SYSTEM] [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-30T08:56:54.456+05:30 INFO  [corr=SYSTEM] [main] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-12-30T08:56:56.264+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-30T08:56:56.472+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-30T08:56:57.972+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:student_management_test user=SA
+2026-12-30T08:56:57.982+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-30T08:56:58.439+05:30 INFO  [corr=SYSTEM] [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-30T08:57:02.477+05:30 INFO  [corr=SYSTEM] [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-30T08:57:02.673+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:57:09.618+05:30 WARN  [corr=SYSTEM] [main] o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-30T08:57:15.584+05:30 INFO  [corr=SYSTEM] [main] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-30T08:57:15.585+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-30T08:57:15.631+05:30 INFO  [corr=SYSTEM] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T08:57:15.708+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 123 ms
+2026-12-30T08:57:16.166+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Started LoggingAndMonitoringTest in 34.526 seconds (process running for 42.525)
+2026-12-30T08:57:18.863+05:30 INFO  [corr=a9-create-001] [main] c.e.s.service.StudentService - Created student id=1 department=CSE email=a*****@example.com
+2026-12-30T08:57:19.132+05:30 INFO  [corr=a9-create-001] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=201 durationMs=1978
+2026-12-30T08:57:20.036+05:30 INFO  [corr=a7bb222e-cad6-4a98-8ce2-c3e6cc4fd2b3] [main] c.e.s.service.StudentService - Retrieved student list count=1
+2026-12-30T08:57:20.080+05:30 INFO  [corr=a7bb222e-cad6-4a98-8ce2-c3e6cc4fd2b3] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students status=200 durationMs=881
+2026-12-30T08:57:20.139+05:30 WARN  [corr=a9-validation-002] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[email, name, age]
+2026-12-30T08:57:20.216+05:30 INFO  [corr=a9-validation-002] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=400 durationMs=129
+2026-12-30T08:57:20.558+05:30 ERROR [corr=a9-error-003] [main] c.e.s.e.GlobalExceptionHandler - Unexpected service failure errorType=RuntimeException message=Downstream error token=[REDACTED] origin=com.example.studentmanagement.service.StudentService.getStudentById(StudentService.java:40)
+2026-12-30T08:57:20.564+05:30 INFO  [corr=a9-error-003] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/999 status=500 durationMs=53
+2026-12-30T08:57:20.733+05:30 INFO  [corr=91f5cbdb-2f94-4e08-83fc-71029204e3ce] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/health status=200 durationMs=163
+2026-12-30T08:57:20.754+05:30 INFO  [corr=ef8a931c-d43c-4aac-bb38-cc2080ec4f5c] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/metrics status=200 durationMs=16
+2026-12-30T08:57:20.780+05:30 INFO  [corr=SYSTEM] [main] c.e.s.LoggingAndMonitoringTest - Assignment 9 verification run finished safely
+2026-12-30T08:57:22.548+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=99
+2026-12-30T08:57:22.624+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Empty partial update rejected for student id=1
+2026-12-30T08:57:22.707+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Deleted student id=4
+2026-12-30T08:57:22.739+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Created student id=5 department=ECE email=k*****@example.com
+2026-12-30T08:57:22.756+05:30 WARN  [corr=SYSTEM] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=404
+2026-12-30T08:57:22.770+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Retrieved student list count=2
+2026-12-30T08:57:22.787+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Updated student id=3 department=CSE email=n*****@example.com
+2026-12-30T08:57:22.805+05:30 INFO  [corr=SYSTEM] [main] c.e.s.service.StudentService - Patched student id=7 department=IT email=p*****@example.com
+2026-12-30T08:57:22.835+05:30 INFO  [corr=SYSTEM] [main] o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.example.studentmanagement.StudentControllerIntegrationTest]: StudentControllerIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-30T08:57:22.854+05:30 INFO  [corr=SYSTEM] [main] o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.example.studentmanagement.StudentManagementApplication for test class com.example.studentmanagement.StudentControllerIntegrationTest
+2026-12-30T08:57:23.016+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentControllerIntegrationTest - Starting StudentControllerIntegrationTest using Java 21.0.12 with PID 41792 (started by krith in D:\hcl-training\Assignments\assignment9\StudentManagement)
+2026-12-30T08:57:23.017+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentControllerIntegrationTest - No active profile set, falling back to 1 default profile: "default"
+2026-12-30T08:57:25.161+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-30T08:57:25.204+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 38 ms. Found 1 JPA repository interface.
+2026-12-30T08:57:25.954+05:30 INFO  [corr=SYSTEM] [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-30T08:57:25.963+05:30 INFO  [corr=SYSTEM] [main] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-12-30T08:57:26.008+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-30T08:57:26.017+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+2026-12-30T08:57:26.021+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:student_management_test user=SA
+2026-12-30T08:57:26.022+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Start completed.
+2026-12-30T08:57:26.025+05:30 INFO  [corr=SYSTEM] [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-30T08:57:26.249+05:30 INFO  [corr=SYSTEM] [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-30T08:57:26.270+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:57:27.316+05:30 WARN  [corr=SYSTEM] [main] o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-30T08:57:29.378+05:30 INFO  [corr=SYSTEM] [main] o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+2026-12-30T08:57:29.379+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+2026-12-30T08:57:29.400+05:30 INFO  [corr=SYSTEM] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T08:57:29.440+05:30 INFO  [corr=SYSTEM] [main] o.s.t.w.s.TestDispatcherServlet - Completed initialization in 60 ms
+2026-12-30T08:57:29.579+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentControllerIntegrationTest - Started StudentControllerIntegrationTest in 6.704 seconds (process running for 55.939)
+2026-12-30T08:57:29.712+05:30 WARN  [corr=c8c4d1f6-4a16-47fc-ad9d-5c93c258f336] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[department, age, name, email]
+2026-12-30T08:57:29.750+05:30 INFO  [corr=c8c4d1f6-4a16-47fc-ad9d-5c93c258f336] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=400 durationMs=103
+2026-12-30T08:57:29.776+05:30 INFO  [corr=27f68036-56b0-4e20-9964-fb6b7f453edd] [main] c.e.s.service.StudentService - Created student id=1 department=Computer Science email=a*****@example.com
+2026-12-30T08:57:29.795+05:30 INFO  [corr=27f68036-56b0-4e20-9964-fb6b7f453edd] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=201 durationMs=37
+2026-12-30T08:57:29.847+05:30 INFO  [corr=721f08a1-6283-4d14-9eea-05ebc8e791bd] [main] c.e.s.service.StudentService - Retrieved student list count=1
+2026-12-30T08:57:29.869+05:30 INFO  [corr=721f08a1-6283-4d14-9eea-05ebc8e791bd] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students status=200 durationMs=37
+2026-12-30T08:57:29.995+05:30 INFO  [corr=933440a8-0fb0-442d-84bd-625dc18ca736] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/1 status=200 durationMs=49
+2026-12-30T08:57:30.024+05:30 INFO  [corr=5fd9b77b-feec-4452-a699-985fb6e92f35] [main] c.e.s.service.StudentService - Updated student id=1 department=Information Technology email=a*****@example.com
+2026-12-30T08:57:30.030+05:30 INFO  [corr=5fd9b77b-feec-4452-a699-985fb6e92f35] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PUT uri=/api/students/1 status=200 durationMs=30
+2026-12-30T08:57:30.085+05:30 WARN  [corr=98255aee-6493-4bbc-acd4-ee5a9d429786] [main] c.e.s.e.GlobalExceptionHandler - Validation failed for fields=[email]
+2026-12-30T08:57:30.092+05:30 INFO  [corr=98255aee-6493-4bbc-acd4-ee5a9d429786] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PATCH uri=/api/students/1 status=400 durationMs=57
+2026-12-30T08:57:30.104+05:30 WARN  [corr=c43ac83e-e5b9-468f-b04a-94e7d2998e5e] [main] c.e.s.service.StudentService - Empty partial update rejected for student id=1
+2026-12-30T08:57:30.106+05:30 WARN  [corr=c43ac83e-e5b9-468f-b04a-94e7d2998e5e] [main] c.e.s.e.GlobalExceptionHandler - Invalid request: At least one field must be provided for partial update
+2026-12-30T08:57:30.109+05:30 INFO  [corr=c43ac83e-e5b9-468f-b04a-94e7d2998e5e] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PATCH uri=/api/students/1 status=400 durationMs=11
+2026-12-30T08:57:30.122+05:30 INFO  [corr=1505f72a-99be-4ac1-814a-e5fce57d7aa6] [main] c.e.s.service.StudentService - Patched student id=1 department=Information Technology email=a*****@example.com
+2026-12-30T08:57:30.127+05:30 INFO  [corr=1505f72a-99be-4ac1-814a-e5fce57d7aa6] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=PATCH uri=/api/students/1 status=200 durationMs=12
+2026-12-30T08:57:30.162+05:30 INFO  [corr=c3617c97-f5e6-4ccd-b141-9b1dd88ada28] [main] c.e.s.service.StudentService - Deleted student id=1
+2026-12-30T08:57:30.168+05:30 INFO  [corr=c3617c97-f5e6-4ccd-b141-9b1dd88ada28] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=DELETE uri=/api/students/1 status=204 durationMs=34
+2026-12-30T08:57:30.174+05:30 WARN  [corr=c2c9c03e-4451-49ed-b4b7-1ebb3ab38830] [main] c.e.s.service.StudentService - Student lookup failed: student not found id=1
+2026-12-30T08:57:30.176+05:30 WARN  [corr=c2c9c03e-4451-49ed-b4b7-1ebb3ab38830] [main] c.e.s.e.GlobalExceptionHandler - Resource not found: Student not found with id: 1
+2026-12-30T08:57:30.181+05:30 INFO  [corr=c2c9c03e-4451-49ed-b4b7-1ebb3ab38830] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/1 status=404 durationMs=10
+2026-12-30T08:57:31.946+05:30 INFO  [corr=1f050cdd-12d7-43fa-9b13-8981a2d46a87] [main] o.s.api.AbstractOpenApiResource - Init duration for springdoc-openapi is: 1671 ms
+2026-12-30T08:57:32.134+05:30 INFO  [corr=1f050cdd-12d7-43fa-9b13-8981a2d46a87] [main] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/v3/api-docs status=200 durationMs=1915
+2026-12-30T08:57:32.264+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:57:32.937+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-30T08:57:32.942+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-30T08:57:32.955+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:57:32.959+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown initiated...
+2026-12-30T08:57:32.962+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown completed.
+2026-12-30T08:59:18.390+05:30 INFO  [corr=SYSTEM] [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.2.Final
+2026-12-30T08:59:18.592+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentManagementApplication - Starting StudentManagementApplication using Java 21.0.12 with PID 19528 (D:\hcl-training\Assignments\assignment9\StudentManagement\target\classes started by krith in D:\hcl-training\Assignments\assignment9\StudentManagement)
+2026-12-30T08:59:18.595+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentManagementApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-30T08:59:21.544+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-30T08:59:21.687+05:30 INFO  [corr=SYSTEM] [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 115 ms. Found 1 JPA repository interface.
+2026-12-30T08:59:23.412+05:30 INFO  [corr=SYSTEM] [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-30T08:59:23.463+05:30 INFO  [corr=SYSTEM] [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-30T08:59:23.471+05:30 INFO  [corr=SYSTEM] [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-30T08:59:23.473+05:30 INFO  [corr=SYSTEM] [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.39]
+2026-12-30T08:59:23.723+05:30 INFO  [corr=SYSTEM] [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-12-30T08:59:23.725+05:30 INFO  [corr=SYSTEM] [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 5028 ms
+2026-12-30T08:59:24.560+05:30 INFO  [corr=SYSTEM] [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-30T08:59:24.690+05:30 INFO  [corr=SYSTEM] [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-30T08:59:24.790+05:30 INFO  [corr=SYSTEM] [main] o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2026-12-30T08:59:25.547+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-30T08:59:25.629+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-30T08:59:26.257+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@70700b8a
+2026-12-30T08:59:26.262+05:30 INFO  [corr=SYSTEM] [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-30T08:59:26.552+05:30 INFO  [corr=SYSTEM] [main] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.45
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-30T08:59:28.921+05:30 INFO  [corr=SYSTEM] [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-30T08:59:29.144+05:30 INFO  [corr=SYSTEM] [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T08:59:30.303+05:30 WARN  [corr=SYSTEM] [main] o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-30T08:59:32.235+05:30 INFO  [corr=SYSTEM] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoints beneath base path '/actuator'
+2026-12-30T08:59:32.499+05:30 INFO  [corr=SYSTEM] [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2026-12-30T08:59:32.603+05:30 INFO  [corr=SYSTEM] [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-12-30T08:59:32.638+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentManagementApplication - Started StudentManagementApplication in 15.554 seconds (process running for 16.656)
+2026-12-30T08:59:32.808+05:30 INFO  [corr=SYSTEM] [main] c.e.s.StudentManagementApplication - StudentManagement application started successfully.
+2026-12-30T09:00:13.226+05:30 INFO  [corr=SYSTEM] [http-nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-30T09:00:13.227+05:30 INFO  [corr=SYSTEM] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-30T09:00:13.235+05:30 INFO  [corr=SYSTEM] [http-nio-8080-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 7 ms
+2026-12-30T09:00:13.722+05:30 INFO  [corr=ed51be90-fac1-4887-9b8f-80541dcb36b2] [http-nio-8080-exec-1] c.e.s.service.StudentService - Retrieved student list count=0
+2026-12-30T09:00:13.866+05:30 INFO  [corr=ed51be90-fac1-4887-9b8f-80541dcb36b2] [http-nio-8080-exec-1] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students status=200 durationMs=617
+2026-12-30T09:00:30.769+05:30 WARN  [corr=demo-create-001] [http-nio-8080-exec-3] c.e.s.e.GlobalExceptionHandler - Malformed JSON request body rejected
+2026-12-30T09:00:30.816+05:30 INFO  [corr=demo-create-001] [http-nio-8080-exec-3] c.e.s.logging.CorrelationIdFilter - Request completed method=POST uri=/api/students status=400 durationMs=197
+2026-12-30T09:00:41.713+05:30 WARN  [corr=demo-404-003] [http-nio-8080-exec-2] c.e.s.service.StudentService - Student lookup failed: student not found id=9999
+2026-12-30T09:00:41.725+05:30 WARN  [corr=demo-404-003] [http-nio-8080-exec-2] c.e.s.e.GlobalExceptionHandler - Resource not found: Student not found with id: 9999
+2026-12-30T09:00:41.732+05:30 INFO  [corr=demo-404-003] [http-nio-8080-exec-2] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/9999 status=404 durationMs=78
+2026-12-30T09:00:54.957+05:30 WARN  [corr=demo-404-003] [http-nio-8080-exec-5] c.e.s.service.StudentService - Student lookup failed: student not found id=9999
+2026-12-30T09:00:54.961+05:30 WARN  [corr=demo-404-003] [http-nio-8080-exec-5] c.e.s.e.GlobalExceptionHandler - Resource not found: Student not found with id: 9999
+2026-12-30T09:00:54.964+05:30 INFO  [corr=demo-404-003] [http-nio-8080-exec-5] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/api/students/9999 status=404 durationMs=16
+2026-12-30T09:01:10.816+05:30 INFO  [corr=a6541fe3-8333-46c7-ac63-3f97db33d9cf] [http-nio-8080-exec-7] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/health status=200 durationMs=70
+2026-12-30T09:01:20.948+05:30 INFO  [corr=acf2ab76-3987-4a0f-ad6b-6b635093f8f2] [http-nio-8080-exec-8] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/metrics status=200 durationMs=9
+2026-12-30T09:01:30.692+05:30 INFO  [corr=d4c6da75-dac3-4f3d-b2ba-39cdc7e47c78] [http-nio-8080-exec-4] c.e.s.logging.CorrelationIdFilter - Request completed method=GET uri=/actuator/metrics/http.server.requests status=200 durationMs=100
+2026-12-30T09:03:12.530+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] o.s.b.w.e.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-30T09:03:12.555+05:30 INFO  [corr=SYSTEM] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-30T09:03:12.582+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-30T09:03:12.598+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-30T09:03:12.730+05:30 INFO  [corr=SYSTEM] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
