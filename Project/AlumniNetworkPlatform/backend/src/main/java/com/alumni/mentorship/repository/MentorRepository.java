@@ -25,27 +25,21 @@ public interface MentorRepository extends JpaRepository<Mentor, Long> {
     @Query("SELECT m FROM Mentor m JOIN FETCH m.user u WHERE u.id = :userId AND m.isDeleted = false AND u.isDeleted = false")
     Optional<Mentor> findActiveByUserIdWithUser(@Param("userId") Long userId);
 
-    @Query(
-            value = """
-                    SELECT m FROM Mentor m
-                    JOIN FETCH m.user u
-                    WHERE m.isDeleted = false
-                      AND u.isDeleted = false
-                      AND (:available IS NULL OR m.available = :available)
-                      AND (:expertise IS NULL OR LOWER(m.expertiseArea) LIKE LOWER(CONCAT('%', :expertise, '%')))
-                    """,
-            countQuery = """
-                    SELECT COUNT(m) FROM Mentor m
-                    JOIN m.user u
-                    WHERE m.isDeleted = false
-                      AND u.isDeleted = false
-                      AND (:available IS NULL OR m.available = :available)
-                      AND (:expertise IS NULL OR LOWER(m.expertiseArea) LIKE LOWER(CONCAT('%', :expertise, '%')))
-                    """
-    )
-    Page<Mentor> searchActiveMentors(
-            @Param("expertise") String expertise,
-            @Param("available") Boolean available,
-            Pageable pageable
-    );
+    @Query(value = """
+            SELECT m FROM Mentor m
+            JOIN FETCH m.user u
+            WHERE m.isDeleted = false
+              AND u.isDeleted = false
+              AND (:available IS NULL OR m.available = :available)
+              AND (:expertise IS NULL OR LOWER(m.expertiseArea) LIKE LOWER(CONCAT('%', :expertise, '%')))
+            """, countQuery = """
+            SELECT COUNT(m) FROM Mentor m
+            JOIN m.user u
+            WHERE m.isDeleted = false
+              AND u.isDeleted = false
+              AND (:available IS NULL OR m.available = :available)
+              AND (:expertise IS NULL OR LOWER(m.expertiseArea) LIKE LOWER(CONCAT('%', :expertise, '%')))
+            """)
+    Page<Mentor> searchActiveMentors(@Param("expertise") String expertise, @Param("available") Boolean available,
+            Pageable pageable);
 }

@@ -25,6 +25,7 @@ import java.util.Set;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -72,9 +73,9 @@ class NotificationControllerIntegrationTest {
 
     @Test
     void notificationCrudReadTrackingAndSoftDeleteWorkEndToEnd() throws Exception {
-        MvcResult firstRes = mockMvc.perform(post("/api/v1/notifications")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        MvcResult firstRes = mockMvc
+                .perform(post("/api/v1/notifications").with(user(recipient.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "recipientId": %d,
                                   "type": "MENTORSHIP_UPDATE",
@@ -84,72 +85,66 @@ class NotificationControllerIntegrationTest {
                                   "referenceId": 10
                                 }
                                 """.formatted(recipient.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.read").value(false))
-                .andReturn();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.read").value(false)).andReturn();
 
         Long firstId = objectMapper.readTree(firstRes.getResponse().getContentAsString()).get("id").asLong();
 
-        mockMvc.perform(post("/api/v1/notifications")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "recipientId": %d,
-                                  "type": "EVENT_REMINDER",
-                                  "title": "Upcoming Tech Meetup",
-                                  "message": "Event starts tomorrow at 10 AM.",
-                                  "referenceType": "EVENT",
-                                  "referenceId": 5
-                                }
-                                """.formatted(recipient.getId())))
-                .andExpect(status().isCreated());
+        mockMvc.perform(post("/api/v1/notifications").with(user(recipient.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "recipientId": %d,
+                          "type": "EVENT_REMINDER",
+                          "title": "Upcoming Tech Meetup",
+                          "message": "Event starts tomorrow at 10 AM.",
+                          "referenceType": "EVENT",
+                          "referenceId": 5
+                        }
+                        """.formatted(recipient.getId()))).andExpect(status().isCreated());
 
         // Check unread count = 2
-        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId() + "/unread-count"))
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId() + "/unread-count")
+                .with(user(recipient.getEmail()).roles("STUDENT"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadCount").value(2));
 
         // Mark first notification read
-        mockMvc.perform(patch("/api/v1/notifications/" + firstId + "/read"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.read").value(true));
+        mockMvc.perform(
+                patch("/api/v1/notifications/" + firstId + "/read").with(user(recipient.getEmail()).roles("STUDENT")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.read").value(true));
 
-        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId() + "/unread-count"))
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId() + "/unread-count")
+                .with(user(recipient.getEmail()).roles("STUDENT"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadCount").value(1));
 
         // Update first notification details
-        mockMvc.perform(put("/api/v1/notifications/" + firstId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "type": "MENTORSHIP_UPDATE",
-                                  "title": "Mentorship Session Scheduled",
-                                  "message": "Your session is scheduled for Friday.",
-                                  "read": true
-                                }
-                                """))
-                .andExpect(status().isOk())
+        mockMvc.perform(put("/api/v1/notifications/" + firstId).with(user(recipient.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "type": "MENTORSHIP_UPDATE",
+                          "title": "Mentorship Session Scheduled",
+                          "message": "Your session is scheduled for Friday.",
+                          "read": true
+                        }
+                        """)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Mentorship Session Scheduled"));
 
         // Mark all remaining notifications read
-        mockMvc.perform(patch("/api/v1/notifications/user/" + recipient.getId() + "/read-all"))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/api/v1/notifications/user/" + recipient.getId() + "/read-all")
+                .with(user(recipient.getEmail()).roles("STUDENT"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.updatedCount").value(1));
 
-        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId() + "/unread-count"))
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId() + "/unread-count")
+                .with(user(recipient.getEmail()).roles("STUDENT"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadCount").value(0));
 
         // Soft delete first notification
-        mockMvc.perform(delete("/api/v1/notifications/" + firstId))
+        mockMvc.perform(delete("/api/v1/notifications/" + firstId).with(user(recipient.getEmail()).roles("STUDENT")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/notifications/" + firstId))
+        mockMvc.perform(get("/api/v1/notifications/" + firstId).with(user(recipient.getEmail()).roles("STUDENT")))
                 .andExpect(status().isNotFound());
 
-        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId()))
-                .andExpect(status().isOk())
+        mockMvc.perform(get("/api/v1/notifications/user/" + recipient.getId())
+                .with(user(recipient.getEmail()).roles("STUDENT"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)));
 
         Notification deletedNotification = notificationRepository.findById(firstId).orElseThrow();

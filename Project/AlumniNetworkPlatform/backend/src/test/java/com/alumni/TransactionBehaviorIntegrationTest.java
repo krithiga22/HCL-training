@@ -20,8 +20,12 @@ import com.alumni.user.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,50 +58,63 @@ class TransactionBehaviorIntegrationTest {
 
     @Test
     void transactionalServiceCommitsMultiTableWritesAndRollsBackOnFailure() {
-        // 1. Register an alumni user -> auto-committed at @Transactional service boundary
-        UserResponse alumni = userService.registerUser(new RegisterUserRequest(
-                "Tx Alumni",
-                "tx.alumni@alumni.edu",
-                "Password@123",
-                "ALUMNI"
-        ));
+        UserResponse alumni = null;
+        ProfileResponse profile = null;
+        User savedAdmin = null;
+        try {
+            // 1. Register an alumni user -> auto-committed at @Transactional service boundary
+            alumni = userService.registerUser(
+                    new RegisterUserRequest("Tx Alumni", "tx.alumni@alumni.edu", "Password@123", "ALUMNI"));
 
-        // 2. Submit verification updates users.account_status and creates alumni_verifications together
-        userService.submitVerification(alumni.id(), new SubmitVerificationRequest(
-                2021, "IT", "TX2021-01"
-        ));
-        assertTrue(verificationRepository.existsByUserId(alumni.id()));
+            // Authenticate as the alumni user for self-service verification and profile creation
+            authenticate("tx.alumni@alumni.edu", "ROLE_ALUMNI");
 
-        // 3. Create profile commits both profiles and default privacy_settings atomically
-        ProfileResponse profile = profileService.createProfile(new CreateProfileRequest(
-                alumni.id(), "Engineer", "Bio", "IT", 2021,
-                "HCLTech", "SDE", "Chennai", "+91-9000000000", null, null
-        ));
-        assertTrue(profileRepository.findById(profile.id()).isPresent());
-        assertTrue(privacySettingRepository.findByProfileId(profile.id()).isPresent());
+            // 2. Submit verification updates users.account_status and creates alumni_verifications together
+            userService.submitVerification(alumni.id(), new SubmitVerificationRequest(2021, "IT", "TX2021-01"));
+            assertTrue(verificationRepository.existsByUserId(alumni.id()));
 
-        // 4. Create an admin and verify invalid review throws BusinessRuleException and leaves status unchanged
-        User admin = new User();
-        admin.setFullName("Tx Admin");
-        admin.setEmail("tx.admin@alumni.edu");
-        admin.setPasswordHash("hashed-password-placeholder");
-        admin.setAccountStatus(AccountStatus.ACTIVE);
-        admin.setRoles(new HashSet<>(Set.of(roleRepository.findByName("ADMIN").orElseThrow())));
-        User savedAdmin = userRepository.save(admin);
+            // 3. Create profile commits both profiles and default privacy_settings atomically
+            profile = profileService.createProfile(new CreateProfileRequest(alumni.id(), "Engineer", "Bio", "IT", 2021,
+                    "HCLTech", "SDE", "Chennai", "+91-9000000000", null, null));
+            assertTrue(profileRepository.findById(profile.id()).isPresent());
+            assertTrue(privacySettingRepository.findByProfileId(profile.id()).isPresent());
 
-        assertThrows(BusinessRuleException.class, () -> userService.reviewVerification(
-                alumni.id(),
-                new ReviewVerificationRequest(savedAdmin.getId(), VerificationStatus.PENDING, "Invalid")
-        ));
+            // 4. Create an admin and verify invalid review throws BusinessRuleException and leaves status unchanged
+            User admin = new User();
+            admin.setFullName("Tx Admin");
+            admin.setEmail("tx.admin@alumni.edu");
+            admin.setPasswordHash("hashed-password-placeholder");
+            admin.setAccountStatus(AccountStatus.ACTIVE);
+            admin.setRoles(new HashSet<>(Set.of(roleRepository.findByName("ADMIN").orElseThrow())));
+            savedAdmin = userRepository.save(admin);
 
-        User unchangedAlumni = userRepository.findById(alumni.id()).orElseThrow();
-        assertEquals(AccountStatus.PENDING_VERIFICATION, unchangedAlumni.getAccountStatus());
+            authenticate("tx.admin@alumni.edu", "ROLE_ADMIN");
 
-        // Cleanup records committed during non-@Transactional integration test
-        privacySettingRepository.findByProfileId(profile.id()).ifPresent(privacySettingRepository::delete);
-        profileRepository.deleteById(profile.id());
-        verificationRepository.findByUserId(alumni.id()).ifPresent(verificationRepository::delete);
-        userRepository.deleteById(alumni.id());
-        userRepository.deleteById(savedAdmin.getId());
+            Long alumniId = alumni.id();
+            assertThrows(BusinessRuleException.class, () -> userService.reviewVerification(alumniId,
+                    new ReviewVerificationRequest(VerificationStatus.PENDING, "Invalid")));
+
+            User unchangedAlumni = userRepository.findById(alumni.id()).orElseThrow();
+            assertEquals(AccountStatus.PENDING_VERIFICATION, unchangedAlumni.getAccountStatus());
+        } finally {
+            SecurityContextHolder.clearContext();
+            // Cleanup records committed during non-@Transactional integration test
+            if (profile != null) {
+                privacySettingRepository.findByProfileId(profile.id()).ifPresent(privacySettingRepository::delete);
+                profileRepository.deleteById(profile.id());
+            }
+            if (alumni != null) {
+                verificationRepository.findByUserId(alumni.id()).ifPresent(verificationRepository::delete);
+                userRepository.deleteById(alumni.id());
+            }
+            if (savedAdmin != null) {
+                userRepository.deleteById(savedAdmin.getId());
+            }
+        }
+    }
+
+    private void authenticate(String email, String role) {
+        var auth = new UsernamePasswordAuthenticationToken(email, null, List.of(new SimpleGrantedAuthority(role)));
+        SecurityContextHolder.getContext().setAuthentication(auth);
     }
 }

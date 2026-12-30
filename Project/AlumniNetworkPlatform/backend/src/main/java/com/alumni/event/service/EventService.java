@@ -20,14 +20,8 @@ public interface EventService {
 
     EventResponse getEventById(Long eventId);
 
-    PageResponse<EventResponse> getActiveEvents(
-            EventStatus status,
-            String location,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<EventResponse> getActiveEvents(EventStatus status, String location, int page, int size, String sortBy,
+            String sortDir);
 
     EventResponse updateEvent(Long eventId, UpdateEventRequest request);
 
@@ -47,12 +41,6 @@ public interface EventService {
 
     EventRsvpResponse cancelRsvp(Long eventId, Long userId);
 
-    PageResponse<EventRsvpResponse> getEventRsvps(
-            Long eventId,
-            RsvpStatus status,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<EventRsvpResponse> getEventRsvps(Long eventId, RsvpStatus status, int page, int size, String sortBy,
+            String sortDir);
 }

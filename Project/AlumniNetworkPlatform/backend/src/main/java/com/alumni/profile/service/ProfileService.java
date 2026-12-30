@@ -23,16 +23,8 @@ public interface ProfileService {
 
     ProfileResponse getProfileByUserId(Long userId, boolean applyPrivacy);
 
-    PageResponse<ProfileResponse> getActiveProfiles(
-            String department,
-            String company,
-            Integer graduationYear,
-            boolean applyPrivacy,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<ProfileResponse> getActiveProfiles(String department, String company, Integer graduationYear,
+            boolean applyPrivacy, int page, int size, String sortBy, String sortDir);
 
     ProfileResponse updateProfile(Long profileId, UpdateProfileRequest request);
 

@@ -54,22 +54,18 @@ public class ProfileController {
 
     @PostMapping
     @Operation(summary = "Create a profile", description = "Creates a profile and default privacy_settings row in a single transaction.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Profile created"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Profile created"),
             @ApiResponse(responseCode = "400", description = "Validation error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Profile already exists for user", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+            @ApiResponse(responseCode = "409", description = "Profile already exists for user", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<ProfileResponse> createProfile(@Valid @RequestBody CreateProfileRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(profileService.createProfile(request));
     }
 
     @GetMapping
     @Operation(summary = "Search active profiles", description = "Filters by department, company, and graduationYear with pagination, sorting, and privacy masking.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Profiles page returned"),
-            @ApiResponse(responseCode = "400", description = "Invalid pagination or sort parameter", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Profiles page returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid pagination or sort parameter", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<PageResponse<ProfileResponse>> getActiveProfiles(
             @Parameter(description = "Department filter", example = "IT") @RequestParam(required = false) String department,
             @Parameter(description = "Company substring filter", example = "HCL") @RequestParam(required = false) String company,
@@ -79,20 +75,15 @@ public class ProfileController {
             @Parameter(description = "Page size (1-100)", example = "20") @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @Parameter(description = "Sort field (id, department, graduationYear, currentCompany, createdAt)", example = "id") @RequestParam(defaultValue = "id") String sortBy,
             @Parameter(description = "Sort direction (ASC or DESC)", example = "ASC") @RequestParam(defaultValue = "ASC") String sortDir) {
-        return ResponseEntity.ok(
-                profileService.getActiveProfiles(
-                        department, company, graduationYear, applyPrivacy, page, size, sortBy, sortDir
-                )
-        );
+        return ResponseEntity.ok(profileService.getActiveProfiles(department, company, graduationYear, applyPrivacy,
+                page, size, sortBy, sortDir));
     }
 
     @GetMapping("/{profileId}")
     @Operation(summary = "Get an active profile by ID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Profile found"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Profile found"),
             @ApiResponse(responseCode = "400", description = "Invalid profile ID", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<ProfileResponse> getProfileById(
             @Parameter(description = "Profile ID", example = "1") @PathVariable @Positive Long profileId,
             @RequestParam(defaultValue = "true") boolean applyPrivacy) {
@@ -101,10 +92,8 @@ public class ProfileController {
 
     @GetMapping("/user/{userId}")
     @Operation(summary = "Get an active profile by user ID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Profile found"),
-            @ApiResponse(responseCode = "404", description = "Active user or profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Profile found"),
+            @ApiResponse(responseCode = "404", description = "Active user or profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<ProfileResponse> getProfileByUserId(
             @Parameter(description = "User ID", example = "1") @PathVariable @Positive Long userId,
             @RequestParam(defaultValue = "true") boolean applyPrivacy) {
@@ -113,23 +102,18 @@ public class ProfileController {
 
     @PutMapping("/{profileId}")
     @Operation(summary = "Update an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Profile updated"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Profile updated"),
             @ApiResponse(responseCode = "400", description = "Validation error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<ProfileResponse> updateProfile(
-            @PathVariable @Positive Long profileId,
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<ProfileResponse> updateProfile(@PathVariable @Positive Long profileId,
             @Valid @RequestBody UpdateProfileRequest request) {
         return ResponseEntity.ok(profileService.updateProfile(profileId, request));
     }
 
     @DeleteMapping("/{profileId}")
     @Operation(summary = "Soft delete a profile", description = "Sets is_deleted=true on the profile while keeping the user account active.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Profile soft-deleted"),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Profile soft-deleted"),
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<Void> softDeleteProfile(@PathVariable @Positive Long profileId) {
         profileService.softDeleteProfile(profileId);
         return ResponseEntity.noContent().build();
@@ -137,35 +121,27 @@ public class ProfileController {
 
     @PostMapping("/{profileId}/educations")
     @Operation(summary = "Add an education entry to an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Education entry added"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Education entry added"),
             @ApiResponse(responseCode = "400", description = "Validation or year range error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EducationResponse> addEducation(
-            @PathVariable @Positive Long profileId,
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EducationResponse> addEducation(@PathVariable @Positive Long profileId,
             @Valid @RequestBody CreateEducationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(profileService.addEducation(profileId, request));
     }
 
     @GetMapping("/{profileId}/educations")
     @Operation(summary = "List education entries for an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Education entries returned"),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Education entries returned"),
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<List<EducationResponse>> getEducations(@PathVariable @Positive Long profileId) {
         return ResponseEntity.ok(profileService.getEducations(profileId));
     }
 
     @DeleteMapping("/{profileId}/educations/{educationId}")
     @Operation(summary = "Remove an education entry from an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Education entry removed"),
-            @ApiResponse(responseCode = "404", description = "Profile or education entry not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<Void> removeEducation(
-            @PathVariable @Positive Long profileId,
+    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Education entry removed"),
+            @ApiResponse(responseCode = "404", description = "Profile or education entry not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<Void> removeEducation(@PathVariable @Positive Long profileId,
             @PathVariable @Positive Long educationId) {
         profileService.removeEducation(profileId, educationId);
         return ResponseEntity.noContent().build();
@@ -173,35 +149,27 @@ public class ProfileController {
 
     @PostMapping("/{profileId}/experiences")
     @Operation(summary = "Add a work experience entry to an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Experience entry added"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Experience entry added"),
             @ApiResponse(responseCode = "400", description = "Validation or date consistency error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<ExperienceResponse> addExperience(
-            @PathVariable @Positive Long profileId,
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<ExperienceResponse> addExperience(@PathVariable @Positive Long profileId,
             @Valid @RequestBody CreateExperienceRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(profileService.addExperience(profileId, request));
     }
 
     @GetMapping("/{profileId}/experiences")
     @Operation(summary = "List work experience entries for an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Experience entries returned"),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Experience entries returned"),
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<List<ExperienceResponse>> getExperiences(@PathVariable @Positive Long profileId) {
         return ResponseEntity.ok(profileService.getExperiences(profileId));
     }
 
     @DeleteMapping("/{profileId}/experiences/{experienceId}")
     @Operation(summary = "Remove a work experience entry from an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Experience entry removed"),
-            @ApiResponse(responseCode = "404", description = "Profile or experience entry not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<Void> removeExperience(
-            @PathVariable @Positive Long profileId,
+    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Experience entry removed"),
+            @ApiResponse(responseCode = "404", description = "Profile or experience entry not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<Void> removeExperience(@PathVariable @Positive Long profileId,
             @PathVariable @Positive Long experienceId) {
         profileService.removeExperience(profileId, experienceId);
         return ResponseEntity.noContent().build();
@@ -209,36 +177,28 @@ public class ProfileController {
 
     @PostMapping("/{profileId}/skills")
     @Operation(summary = "Add a skill to an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Skill added"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Skill added"),
             @ApiResponse(responseCode = "400", description = "Validation error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "Duplicate skill on profile", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<SkillResponse> addSkill(
-            @PathVariable @Positive Long profileId,
+            @ApiResponse(responseCode = "409", description = "Duplicate skill on profile", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<SkillResponse> addSkill(@PathVariable @Positive Long profileId,
             @Valid @RequestBody CreateSkillRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(profileService.addSkill(profileId, request));
     }
 
     @GetMapping("/{profileId}/skills")
     @Operation(summary = "List skills for an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Skills returned"),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Skills returned"),
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<List<SkillResponse>> getSkills(@PathVariable @Positive Long profileId) {
         return ResponseEntity.ok(profileService.getSkills(profileId));
     }
 
     @DeleteMapping("/{profileId}/skills/{skillId}")
     @Operation(summary = "Remove a skill from an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Skill removed"),
-            @ApiResponse(responseCode = "404", description = "Profile or skill not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<Void> removeSkill(
-            @PathVariable @Positive Long profileId,
+    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Skill removed"),
+            @ApiResponse(responseCode = "404", description = "Profile or skill not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<Void> removeSkill(@PathVariable @Positive Long profileId,
             @PathVariable @Positive Long skillId) {
         profileService.removeSkill(profileId, skillId);
         return ResponseEntity.noContent().build();
@@ -246,22 +206,17 @@ public class ProfileController {
 
     @GetMapping("/{profileId}/privacy")
     @Operation(summary = "Get privacy settings for an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Privacy settings returned"),
-            @ApiResponse(responseCode = "404", description = "Active profile or settings not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Privacy settings returned"),
+            @ApiResponse(responseCode = "404", description = "Active profile or settings not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<PrivacySettingResponse> getPrivacySettings(@PathVariable @Positive Long profileId) {
         return ResponseEntity.ok(profileService.getPrivacySettings(profileId));
     }
 
     @PutMapping("/{profileId}/privacy")
     @Operation(summary = "Update privacy settings for an active profile")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Privacy settings updated"),
-            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<PrivacySettingResponse> updatePrivacySettings(
-            @PathVariable @Positive Long profileId,
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Privacy settings updated"),
+            @ApiResponse(responseCode = "404", description = "Active profile not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<PrivacySettingResponse> updatePrivacySettings(@PathVariable @Positive Long profileId,
             @Valid @RequestBody UpdatePrivacyRequest request) {
         return ResponseEntity.ok(profileService.updatePrivacySettings(profileId, request));
     }

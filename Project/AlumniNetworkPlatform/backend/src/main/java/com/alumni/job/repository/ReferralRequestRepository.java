@@ -11,37 +11,31 @@ public interface ReferralRequestRepository extends JpaRepository<ReferralRequest
 
     boolean existsByJobIdAndRequesterId(Long jobId, Long requesterId);
 
-    @Query(
-            value = """
-                    SELECT r FROM ReferralRequest r
-                    JOIN FETCH r.job j
-                    JOIN FETCH r.requester req
-                    JOIN FETCH r.alumni al
-                    WHERE j.id = :jobId AND req.isDeleted = false AND al.isDeleted = false
-                    """,
-            countQuery = """
-                    SELECT COUNT(r) FROM ReferralRequest r
-                    JOIN r.requester req
-                    JOIN r.alumni al
-                    WHERE r.job.id = :jobId AND req.isDeleted = false AND al.isDeleted = false
-                    """
-    )
+    @Query(value = """
+            SELECT r FROM ReferralRequest r
+            JOIN FETCH r.job j
+            JOIN FETCH r.requester req
+            JOIN FETCH r.alumni al
+            WHERE j.id = :jobId AND req.isDeleted = false AND al.isDeleted = false
+            """, countQuery = """
+            SELECT COUNT(r) FROM ReferralRequest r
+            JOIN r.requester req
+            JOIN r.alumni al
+            WHERE r.job.id = :jobId AND req.isDeleted = false AND al.isDeleted = false
+            """)
     Page<ReferralRequest> findPageByJobIdWithDetails(@Param("jobId") Long jobId, Pageable pageable);
 
-    @Query(
-            value = """
-                    SELECT r FROM ReferralRequest r
-                    JOIN FETCH r.job j
-                    JOIN FETCH r.requester req
-                    JOIN FETCH r.alumni al
-                    WHERE al.id = :alumniId AND j.isDeleted = false AND req.isDeleted = false
-                    """,
-            countQuery = """
-                    SELECT COUNT(r) FROM ReferralRequest r
-                    JOIN r.job j
-                    JOIN r.requester req
-                    WHERE r.alumni.id = :alumniId AND j.isDeleted = false AND req.isDeleted = false
-                    """
-    )
+    @Query(value = """
+            SELECT r FROM ReferralRequest r
+            JOIN FETCH r.job j
+            JOIN FETCH r.requester req
+            JOIN FETCH r.alumni al
+            WHERE al.id = :alumniId AND j.isDeleted = false AND req.isDeleted = false
+            """, countQuery = """
+            SELECT COUNT(r) FROM ReferralRequest r
+            JOIN r.job j
+            JOIN r.requester req
+            WHERE r.alumni.id = :alumniId AND j.isDeleted = false AND req.isDeleted = false
+            """)
     Page<ReferralRequest> findPageByAlumniIdWithDetails(@Param("alumniId") Long alumniId, Pageable pageable);
 }

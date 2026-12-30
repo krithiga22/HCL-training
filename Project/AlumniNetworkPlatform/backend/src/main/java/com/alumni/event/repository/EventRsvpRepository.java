@@ -24,30 +24,22 @@ public interface EventRsvpRepository extends JpaRepository<EventRsvp, Long> {
             WHERE r.event.id IN :eventIds AND r.status = :status
             GROUP BY r.event.id
             """)
-    List<Object[]> countGroupedByEventIdsAndStatus(
-            @Param("eventIds") Collection<Long> eventIds,
-            @Param("status") RsvpStatus status
-    );
+    List<Object[]> countGroupedByEventIdsAndStatus(@Param("eventIds") Collection<Long> eventIds,
+            @Param("status") RsvpStatus status);
 
-    @Query(
-            value = """
-                    SELECT r FROM EventRsvp r
-                    JOIN FETCH r.user u
-                    WHERE r.event.id = :eventId
-                      AND u.isDeleted = false
-                      AND (:status IS NULL OR r.status = :status)
-                    """,
-            countQuery = """
-                    SELECT COUNT(r) FROM EventRsvp r
-                    JOIN r.user u
-                    WHERE r.event.id = :eventId
-                      AND u.isDeleted = false
-                      AND (:status IS NULL OR r.status = :status)
-                    """
-    )
-    Page<EventRsvp> findPageByEventIdAndStatusWithUser(
-            @Param("eventId") Long eventId,
-            @Param("status") RsvpStatus status,
-            Pageable pageable
-    );
+    @Query(value = """
+            SELECT r FROM EventRsvp r
+            JOIN FETCH r.user u
+            WHERE r.event.id = :eventId
+              AND u.isDeleted = false
+              AND (:status IS NULL OR r.status = :status)
+            """, countQuery = """
+            SELECT COUNT(r) FROM EventRsvp r
+            JOIN r.user u
+            WHERE r.event.id = :eventId
+              AND u.isDeleted = false
+              AND (:status IS NULL OR r.status = :status)
+            """)
+    Page<EventRsvp> findPageByEventIdAndStatusWithUser(@Param("eventId") Long eventId,
+            @Param("status") RsvpStatus status, Pageable pageable);
 }

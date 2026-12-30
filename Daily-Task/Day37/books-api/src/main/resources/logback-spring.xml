@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Read log file path from Spring Boot property logging.file.name -->
+    <springProperty scope="context" name="LOG_FILE" source="logging.file.name"
+                    defaultValue="logs/books-api.log"/>
+
+    <!-- Structured JSON output to Console (built into Spring Boot 4 / Logback) -->
+    <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="org.springframework.boot.logging.logback.StructuredLogEncoder">
+            <format>logstash</format>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Structured JSON output to Rolling File -->
+    <appender name="ROLLING_FILE_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}</file>
+        <encoder class="org.springframework.boot.logging.logback.StructuredLogEncoder">
+            <format>logstash</format>
+            <charset>UTF-8</charset>
+        </encoder>
+
+        <!-- Rotate daily AND when file reaches 5MB; keep last 7 days, max 50MB total -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/archive/books-api.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <maxFileSize>5MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+            <totalSizeCap>50MB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- Application package log level -->
+    <logger name="com.example.books" level="INFO"/>
+
+    <!-- Root logger writes JSON logs to both Console and Rolling File -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE_JSON"/>
+        <appender-ref ref="ROLLING_FILE_JSON"/>
+    </root>
+</configuration>

@@ -15,3 +15,7 @@ out/
 .settings/
 .project/
 .classpath/
+
+# Local secret properties
+application-local.properties
+**/application-local.properties

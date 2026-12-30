@@ -18,6 +18,7 @@ import com.alumni.mentorship.entity.MentorshipRequest;
 import com.alumni.mentorship.entity.MentorshipStatus;
 import com.alumni.mentorship.repository.MentorRepository;
 import com.alumni.mentorship.repository.MentorshipRequestRepository;
+import com.alumni.security.CurrentUserService;
 import com.alumni.user.entity.AccountStatus;
 import com.alumni.user.entity.User;
 import com.alumni.user.repository.UserRepository;
@@ -36,27 +37,27 @@ import java.util.Set;
 public class MentorshipServiceImpl implements MentorshipService {
 
     private static final Logger log = LoggerFactory.getLogger(MentorshipServiceImpl.class);
-    private static final Set<String> MENTOR_SORT_FIELDS = Set.of(
-            "id", "yearsOfExperience", "maxMentees", "available", "createdAt"
-    );
+    private static final Set<String> MENTOR_SORT_FIELDS = Set.of("id", "yearsOfExperience", "maxMentees", "available",
+            "createdAt");
     private static final Set<String> REQUEST_SORT_FIELDS = Set.of("id", "createdAt", "status");
 
     private final MentorRepository mentorRepository;
     private final MentorshipRequestRepository requestRepository;
     private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
-    public MentorshipServiceImpl(
-            MentorRepository mentorRepository,
-            MentorshipRequestRepository requestRepository,
-            UserRepository userRepository) {
+    public MentorshipServiceImpl(MentorRepository mentorRepository, MentorshipRequestRepository requestRepository,
+            UserRepository userRepository, CurrentUserService currentUserService) {
         this.mentorRepository = mentorRepository;
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     @Override
     @Transactional
     public MentorResponse registerMentor(CreateMentorRequest request) {
+        currentUserService.requireOwnerOrAdmin(request.userId(), "register a mentor profile for another user");
         User user = requireActiveAccountUser(request.userId());
         if (!user.hasRole("ALUMNI") && !user.hasRole("ADMIN")) {
             throw new ForbiddenOperationException("Only verified ALUMNI or ADMIN users can register as mentors");
@@ -98,29 +99,21 @@ public class MentorshipServiceImpl implements MentorshipService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<MentorResponse> getActiveMentors(
-            String expertise,
-            Boolean available,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir) {
+    public PageResponse<MentorResponse> getActiveMentors(String expertise, Boolean available, int page, int size,
+            String sortBy, String sortDir) {
         Pageable pageable = PaginationUtils.buildPageable(page, size, sortBy, sortDir, "id", MENTOR_SORT_FIELDS);
-        Page<Mentor> mentorPage = mentorRepository.searchActiveMentors(
-                TextUtils.trimToNull(expertise), available, pageable
-        );
+        Page<Mentor> mentorPage = mentorRepository.searchActiveMentors(TextUtils.trimToNull(expertise), available,
+                pageable);
         if (mentorPage.isEmpty()) {
             return PageResponse.from(Page.empty(pageable));
         }
 
         List<Long> mentorIds = mentorPage.getContent().stream().map(Mentor::getId).toList();
-        Map<Long, Long> activeMenteeCounts = PaginationUtils.toCountMap(
-                requestRepository.countGroupedByMentorIdsAndStatus(mentorIds, MentorshipStatus.ACCEPTED)
-        );
+        Map<Long, Long> activeMenteeCounts = PaginationUtils
+                .toCountMap(requestRepository.countGroupedByMentorIdsAndStatus(mentorIds, MentorshipStatus.ACCEPTED));
 
-        Page<MentorResponse> pageData = mentorPage.map(
-                mentor -> MentorResponse.from(mentor, activeMenteeCounts.getOrDefault(mentor.getId(), 0L))
-        );
+        Page<MentorResponse> pageData = mentorPage
+                .map(mentor -> MentorResponse.from(mentor, activeMenteeCounts.getOrDefault(mentor.getId(), 0L)));
         return PageResponse.from(pageData);
     }
 
@@ -128,11 +121,11 @@ public class MentorshipServiceImpl implements MentorshipService {
     @Transactional
     public MentorResponse updateMentor(Long mentorId, UpdateMentorRequest request) {
         Mentor mentor = requireActiveMentor(mentorId);
+        currentUserService.requireOwnerOrAdmin(mentor.getUser().getId(), "update this mentor profile");
         long activeMentees = requestRepository.countByMentorIdAndStatus(mentor.getId(), MentorshipStatus.ACCEPTED);
         if (request.maxMentees() < activeMentees) {
             throw new BusinessRuleException(
-                    "Maximum mentees cannot be less than current accepted mentees (" + activeMentees + ")"
-            );
+                    "Maximum mentees cannot be less than current accepted mentees (" + activeMentees + ")");
         }
 
         mentor.setExpertiseArea(request.expertiseArea().trim());
@@ -150,6 +143,7 @@ public class MentorshipServiceImpl implements MentorshipService {
     @Transactional
     public void softDeleteMentor(Long mentorId) {
         Mentor mentor = requireActiveMentor(mentorId);
+        currentUserService.requireOwnerOrAdmin(mentor.getUser().getId(), "delete this mentor profile");
         mentor.softDelete();
         mentorRepository.save(mentor);
         log.info("Soft-deleted mentor id={}", mentorId);
@@ -158,8 +152,9 @@ public class MentorshipServiceImpl implements MentorshipService {
     @Override
     @Transactional
     public MentorshipRequestResponse submitRequest(CreateMentorshipRequest request) {
-        Mentor mentor = mentorRepository.findActiveByIdForUpdate(request.mentorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Active mentor not found with id: " + request.mentorId()));
+        currentUserService.requireOwnerOrAdmin(request.studentId(), "submit a mentorship request for another student");
+        Mentor mentor = mentorRepository.findActiveByIdForUpdate(request.mentorId()).orElseThrow(
+                () -> new ResourceNotFoundException("Active mentor not found with id: " + request.mentorId()));
         User student = requireActiveAccountUser(request.studentId());
 
         if (!mentor.isAvailable()) {
@@ -168,18 +163,16 @@ public class MentorshipServiceImpl implements MentorshipService {
         if (mentor.getUser().getId().equals(student.getId())) {
             throw new BusinessRuleException("Users cannot send a mentorship request to themselves");
         }
-        boolean activeRequestExists = requestRepository.existsByMentorIdAndStudentIdAndStatusIn(
-                mentor.getId(),
-                student.getId(),
-                List.of(MentorshipStatus.PENDING, MentorshipStatus.ACCEPTED)
-        );
+        boolean activeRequestExists = requestRepository.existsByMentorIdAndStudentIdAndStatusIn(mentor.getId(),
+                student.getId(), List.of(MentorshipStatus.PENDING, MentorshipStatus.ACCEPTED));
         if (activeRequestExists) {
             throw new DuplicateResourceException("An active mentorship request or relationship already exists");
         }
 
         long activeMentees = requestRepository.countByMentorIdAndStatus(mentor.getId(), MentorshipStatus.ACCEPTED);
         if (activeMentees >= mentor.getMaxMentees()) {
-            throw new BusinessRuleException("Mentor has reached maximum mentee capacity (" + mentor.getMaxMentees() + ")");
+            throw new BusinessRuleException(
+                    "Mentor has reached maximum mentee capacity (" + mentor.getMaxMentees() + ")");
         }
 
         MentorshipRequest entity = new MentorshipRequest();
@@ -190,8 +183,8 @@ public class MentorshipServiceImpl implements MentorshipService {
         entity.setStatus(MentorshipStatus.PENDING);
 
         MentorshipRequest saved = requestRepository.save(entity);
-        log.info("Submitted mentorship request id={} from studentId={} to mentorId={}",
-                saved.getId(), student.getId(), mentor.getId());
+        log.info("Submitted mentorship request id={} from studentId={} to mentorId={}", saved.getId(), student.getId(),
+                mentor.getId());
         return MentorshipRequestResponse.from(saved);
     }
 
@@ -200,47 +193,37 @@ public class MentorshipServiceImpl implements MentorshipService {
     public MentorshipRequestResponse getRequestById(Long requestId) {
         MentorshipRequest request = requestRepository.findByIdWithDetails(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mentorship request not found with id: " + requestId));
+        User current = currentUserService.requireCurrentUser();
+        boolean isMentorOwner = request.getMentor().getUser().getId().equals(current.getId());
+        boolean isStudentOwner = request.getStudent().getId().equals(current.getId());
+        if (!isMentorOwner && !isStudentOwner && !current.hasRole("ADMIN")) {
+            throw new ForbiddenOperationException("You do not have permission to view this mentorship request");
+        }
         return MentorshipRequestResponse.from(request);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<MentorshipRequestResponse> getRequestsForMentor(
-            Long mentorId,
-            MentorshipStatus status,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir) {
-        requireActiveMentor(mentorId);
-        String resolvedDir = (sortDir == null || sortDir.isBlank()) ? "DESC" : sortDir;
-        Pageable pageable = PaginationUtils.buildPageable(
-                page, size, sortBy, resolvedDir, "createdAt", REQUEST_SORT_FIELDS
-        );
-        return PageResponse.from(
-                requestRepository.findPageByMentorIdAndStatusWithDetails(mentorId, status, pageable)
-                        .map(MentorshipRequestResponse::from)
-        );
+    public PageResponse<MentorshipRequestResponse> getRequestsForMentor(Long mentorId, MentorshipStatus status,
+            int page, int size, String sortBy, String sortDir) {
+        Mentor mentor = requireActiveMentor(mentorId);
+        currentUserService.requireOwnerOrAdmin(mentor.getUser().getId(), "view another mentor's requests");
+        Pageable pageable = PaginationUtils.buildDescDefaultPageable(page, size, sortBy, sortDir, "createdAt",
+                REQUEST_SORT_FIELDS);
+        return PageResponse.from(requestRepository.findPageByMentorIdAndStatusWithDetails(mentorId, status, pageable)
+                .map(MentorshipRequestResponse::from));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<MentorshipRequestResponse> getRequestsForStudent(
-            Long studentId,
-            MentorshipStatus status,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir) {
+    public PageResponse<MentorshipRequestResponse> getRequestsForStudent(Long studentId, MentorshipStatus status,
+            int page, int size, String sortBy, String sortDir) {
+        currentUserService.requireOwnerOrAdmin(studentId, "view another student's mentorship requests");
         requireActiveUser(studentId);
-        String resolvedDir = (sortDir == null || sortDir.isBlank()) ? "DESC" : sortDir;
-        Pageable pageable = PaginationUtils.buildPageable(
-                page, size, sortBy, resolvedDir, "createdAt", REQUEST_SORT_FIELDS
-        );
-        return PageResponse.from(
-                requestRepository.findPageByStudentIdAndStatusWithDetails(studentId, status, pageable)
-                        .map(MentorshipRequestResponse::from)
-        );
+        Pageable pageable = PaginationUtils.buildDescDefaultPageable(page, size, sortBy, sortDir, "createdAt",
+                REQUEST_SORT_FIELDS);
+        return PageResponse.from(requestRepository.findPageByStudentIdAndStatusWithDetails(studentId, status, pageable)
+                .map(MentorshipRequestResponse::from));
     }
 
     @Override
@@ -249,7 +232,7 @@ public class MentorshipServiceImpl implements MentorshipService {
         MentorshipRequest entity = requestRepository.findByIdWithDetails(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Mentorship request not found with id: " + requestId));
 
-        User actor = requireActiveAccountUser(req.actorUserId());
+        User actor = currentUserService.requireActiveAccountUser();
         boolean isAdmin = actor.hasRole("ADMIN");
         boolean isMentorOwner = entity.getMentor().getUser().getId().equals(actor.getId());
         boolean isStudentOwner = entity.getStudent().getId().equals(actor.getId());
@@ -267,8 +250,8 @@ public class MentorshipServiceImpl implements MentorshipService {
                 if (!lockedMentor.isAvailable()) {
                     throw new BusinessRuleException("Mentor is inactive or unavailable");
                 }
-                long activeMentees = requestRepository.countByMentorIdAndStatus(
-                        lockedMentor.getId(), MentorshipStatus.ACCEPTED);
+                long activeMentees = requestRepository.countByMentorIdAndStatus(lockedMentor.getId(),
+                        MentorshipStatus.ACCEPTED);
                 if (activeMentees >= lockedMentor.getMaxMentees()) {
                     throw new BusinessRuleException("Mentor has reached maximum mentee capacity");
                 }
@@ -302,8 +285,7 @@ public class MentorshipServiceImpl implements MentorshipService {
 
         entity.setStatus(req.status());
         MentorshipRequest saved = requestRepository.save(entity);
-        log.info("Updated mentorship request id={} status to {} by actorId={}",
-                requestId, req.status(), actor.getId());
+        log.info("Updated mentorship request id={} status to {} by actorId={}", requestId, req.status(), actor.getId());
         return MentorshipRequestResponse.from(saved);
     }
 
@@ -320,9 +302,8 @@ public class MentorshipServiceImpl implements MentorshipService {
     private User requireActiveAccountUser(Long userId) {
         User user = requireActiveUser(userId);
         if (user.getAccountStatus() != AccountStatus.ACTIVE) {
-            throw new BusinessRuleException(
-                    "User account must be ACTIVE for mentorship operations; current status is " + user.getAccountStatus()
-            );
+            throw new BusinessRuleException("User account must be ACTIVE for mentorship operations; current status is "
+                    + user.getAccountStatus());
         }
         return user;
     }

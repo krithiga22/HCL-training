@@ -19,30 +19,23 @@ public interface ProfileRepository extends JpaRepository<Profile, Long> {
 
     boolean existsByUserId(Long userId);
 
-    @Query(
-            value = """
-                    SELECT p FROM Profile p
-                    JOIN FETCH p.user u
-                    WHERE p.isDeleted = false
-                      AND u.isDeleted = false
-                      AND (:department IS NULL OR LOWER(p.department) = LOWER(:department))
-                      AND (:company IS NULL OR LOWER(p.currentCompany) LIKE LOWER(CONCAT('%', :company, '%')))
-                      AND (:graduationYear IS NULL OR p.graduationYear = :graduationYear)
-                    """,
-            countQuery = """
-                    SELECT COUNT(p) FROM Profile p
-                    JOIN p.user u
-                    WHERE p.isDeleted = false
-                      AND u.isDeleted = false
-                      AND (:department IS NULL OR LOWER(p.department) = LOWER(:department))
-                      AND (:company IS NULL OR LOWER(p.currentCompany) LIKE LOWER(CONCAT('%', :company, '%')))
-                      AND (:graduationYear IS NULL OR p.graduationYear = :graduationYear)
-                    """
-    )
-    Page<Profile> searchActiveProfiles(
-            @Param("department") String department,
-            @Param("company") String company,
-            @Param("graduationYear") Integer graduationYear,
-            Pageable pageable
-    );
+    @Query(value = """
+            SELECT p FROM Profile p
+            JOIN FETCH p.user u
+            WHERE p.isDeleted = false
+              AND u.isDeleted = false
+              AND (:department IS NULL OR LOWER(p.department) = LOWER(:department))
+              AND (:company IS NULL OR LOWER(p.currentCompany) LIKE LOWER(CONCAT('%', :company, '%')))
+              AND (:graduationYear IS NULL OR p.graduationYear = :graduationYear)
+            """, countQuery = """
+            SELECT COUNT(p) FROM Profile p
+            JOIN p.user u
+            WHERE p.isDeleted = false
+              AND u.isDeleted = false
+              AND (:department IS NULL OR LOWER(p.department) = LOWER(:department))
+              AND (:company IS NULL OR LOWER(p.currentCompany) LIKE LOWER(CONCAT('%', :company, '%')))
+              AND (:graduationYear IS NULL OR p.graduationYear = :graduationYear)
+            """)
+    Page<Profile> searchActiveProfiles(@Param("department") String department, @Param("company") String company,
+            @Param("graduationYear") Integer graduationYear, Pageable pageable);
 }

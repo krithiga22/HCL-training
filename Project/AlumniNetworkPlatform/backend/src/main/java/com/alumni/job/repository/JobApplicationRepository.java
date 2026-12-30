@@ -27,33 +27,27 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     Optional<JobApplication> findByIdAndJobId(Long id, Long jobId);
 
-    @Query(
-            value = """
-                    SELECT a FROM JobApplication a
-                    JOIN FETCH a.applicant u
-                    JOIN FETCH a.job j
-                    WHERE j.id = :jobId AND u.isDeleted = false
-                    """,
-            countQuery = """
-                    SELECT COUNT(a) FROM JobApplication a
-                    JOIN a.applicant u
-                    WHERE a.job.id = :jobId AND u.isDeleted = false
-                    """
-    )
+    @Query(value = """
+            SELECT a FROM JobApplication a
+            JOIN FETCH a.applicant u
+            JOIN FETCH a.job j
+            WHERE j.id = :jobId AND u.isDeleted = false
+            """, countQuery = """
+            SELECT COUNT(a) FROM JobApplication a
+            JOIN a.applicant u
+            WHERE a.job.id = :jobId AND u.isDeleted = false
+            """)
     Page<JobApplication> findPageByJobIdWithDetails(@Param("jobId") Long jobId, Pageable pageable);
 
-    @Query(
-            value = """
-                    SELECT a FROM JobApplication a
-                    JOIN FETCH a.applicant u
-                    JOIN FETCH a.job j
-                    WHERE u.id = :applicantId AND j.isDeleted = false
-                    """,
-            countQuery = """
-                    SELECT COUNT(a) FROM JobApplication a
-                    JOIN a.job j
-                    WHERE a.applicant.id = :applicantId AND j.isDeleted = false
-                    """
-    )
+    @Query(value = """
+            SELECT a FROM JobApplication a
+            JOIN FETCH a.applicant u
+            JOIN FETCH a.job j
+            WHERE u.id = :applicantId AND j.isDeleted = false
+            """, countQuery = """
+            SELECT COUNT(a) FROM JobApplication a
+            JOIN a.job j
+            WHERE a.applicant.id = :applicantId AND j.isDeleted = false
+            """)
     Page<JobApplication> findPageByApplicantIdWithDetails(@Param("applicantId") Long applicantId, Pageable pageable);
 }

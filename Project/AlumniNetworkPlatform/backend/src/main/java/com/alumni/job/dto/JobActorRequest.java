@@ -1,11 +1,7 @@
 package com.alumni.job.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotNull;
 
 public record JobActorRequest(
-        @Schema(example = "1")
-        @NotNull(message = "Actor user ID is required")
-        Long actorUserId
-) {
+        @Schema(description = "Deprecated: identity is resolved from JWT SecurityContext", example = "1") Long actorUserId) {
 }

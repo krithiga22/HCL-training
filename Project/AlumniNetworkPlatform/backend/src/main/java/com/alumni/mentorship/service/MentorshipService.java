@@ -17,14 +17,8 @@ public interface MentorshipService {
 
     MentorResponse getMentorByUserId(Long userId);
 
-    PageResponse<MentorResponse> getActiveMentors(
-            String expertise,
-            Boolean available,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<MentorResponse> getActiveMentors(String expertise, Boolean available, int page, int size,
+            String sortBy, String sortDir);
 
     MentorResponse updateMentor(Long mentorId, UpdateMentorRequest request);
 
@@ -34,23 +28,11 @@ public interface MentorshipService {
 
     MentorshipRequestResponse getRequestById(Long requestId);
 
-    PageResponse<MentorshipRequestResponse> getRequestsForMentor(
-            Long mentorId,
-            MentorshipStatus status,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<MentorshipRequestResponse> getRequestsForMentor(Long mentorId, MentorshipStatus status, int page,
+            int size, String sortBy, String sortDir);
 
-    PageResponse<MentorshipRequestResponse> getRequestsForStudent(
-            Long studentId,
-            MentorshipStatus status,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<MentorshipRequestResponse> getRequestsForStudent(Long studentId, MentorshipStatus status, int page,
+            int size, String sortBy, String sortDir);
 
     MentorshipRequestResponse updateRequestStatus(Long requestId, UpdateMentorshipStatusRequest request);
 }

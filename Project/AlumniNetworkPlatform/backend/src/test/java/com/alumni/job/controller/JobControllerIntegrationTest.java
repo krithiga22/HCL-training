@@ -26,6 +26,7 @@ import java.util.Set;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -71,41 +72,37 @@ class JobControllerIntegrationTest {
     @Test
     void jobCrudSearchApplicationsReferralsAndSoftDeleteWorkEndToEnd() throws Exception {
         // Student cannot post a job -> 403 Forbidden
-        mockMvc.perform(post("/api/v1/jobs")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "postedByUserId": %d,
-                                  "title": "Intern",
-                                  "company": "Acme",
-                                  "location": "Chennai",
-                                  "description": "Not allowed for students"
-                                }
-                                """.formatted(studentApplicant.getId())))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/jobs").with(user(studentApplicant.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "postedByUserId": %d,
+                          "title": "Intern",
+                          "company": "Acme",
+                          "location": "Chennai",
+                          "description": "Not allowed for students"
+                        }
+                        """.formatted(studentApplicant.getId()))).andExpect(status().isForbidden());
 
         // Invalid salary range -> 400 Bad Request
-        mockMvc.perform(post("/api/v1/jobs")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "postedByUserId": %d,
-                                  "title": "Backend Engineer",
-                                  "company": "HCLTech",
-                                  "location": "Chennai",
-                                  "description": "Java 21 developer role",
-                                  "minSalary": 1500000.00,
-                                  "maxSalary": 900000.00,
-                                  "referralAvailable": true,
-                                  "expiresAt": "%s"
-                                }
-                                """.formatted(alumniPoster.getId(), futureDeadline)))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/jobs").with(user(alumniPoster.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "postedByUserId": %d,
+                          "title": "Backend Engineer",
+                          "company": "HCLTech",
+                          "location": "Chennai",
+                          "description": "Java 21 developer role",
+                          "minSalary": 1500000.00,
+                          "maxSalary": 900000.00,
+                          "referralAvailable": true,
+                          "expiresAt": "%s"
+                        }
+                        """.formatted(alumniPoster.getId(), futureDeadline))).andExpect(status().isBadRequest());
 
         // Alumni creates job -> 201 Created
-        MvcResult createResult = mockMvc.perform(post("/api/v1/jobs")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        MvcResult createResult = mockMvc
+                .perform(post("/api/v1/jobs").with(user(alumniPoster.getEmail()).roles("ALUMNI"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "postedByUserId": %d,
                                   "title": "Java Backend Developer",
@@ -119,58 +116,50 @@ class JobControllerIntegrationTest {
                                   "employmentType": "FULL_TIME"
                                 }
                                 """.formatted(alumniPoster.getId(), futureDeadline)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("OPEN"))
-                .andExpect(jsonPath("$.employmentType").value("FULL_TIME"))
-                .andReturn();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.employmentType").value("FULL_TIME")).andReturn();
 
         Long jobId = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asLong();
 
         // Filter search finds the job
-        mockMvc.perform(get("/api/v1/jobs")
-                        .param("company", "HCL")
-                        .param("referralAvailable", "true"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].id").value(jobId));
+        mockMvc.perform(get("/api/v1/jobs").with(user(studentApplicant.getEmail()).roles("STUDENT"))
+                .param("company", "HCL").param("referralAvailable", "true")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1))).andExpect(jsonPath("$.content[0].id").value(jobId));
 
         // Update job details
-        mockMvc.perform(put("/api/v1/jobs/" + jobId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "title": "Senior Java Backend Developer",
-                                  "company": "HCLTech",
-                                  "location": "Bengaluru",
-                                  "description": "Updated Spring Boot role.",
-                                  "minSalary": 1000000.00,
-                                  "maxSalary": 1600000.00,
-                                  "referralAvailable": true,
-                                  "expiresAt": "%s"
-                                }
-                                """.formatted(futureDeadline)))
-                .andExpect(status().isOk())
+        mockMvc.perform(put("/api/v1/jobs/" + jobId).with(user(alumniPoster.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "title": "Senior Java Backend Developer",
+                          "company": "HCLTech",
+                          "location": "Bengaluru",
+                          "description": "Updated Spring Boot role.",
+                          "minSalary": 1000000.00,
+                          "maxSalary": 1600000.00,
+                          "referralAvailable": true,
+                          "expiresAt": "%s"
+                        }
+                        """.formatted(futureDeadline))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.location").value("Bengaluru"));
 
         // Student applies -> 201 Created; duplicate apply -> 409 Conflict
-        MvcResult appResult = mockMvc.perform(post("/api/v1/jobs/" + jobId + "/applications")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        MvcResult appResult = mockMvc
+                .perform(post("/api/v1/jobs/" + jobId + "/applications")
+                        .with(user(studentApplicant.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "applicantId": %d,
                                   "resumeUrl": "https://example.com/meena-resume.pdf",
                                   "coverNote": "Strong Java 21 project background."
                                 }
                                 """.formatted(studentApplicant.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("APPLIED"))
-                .andReturn();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("APPLIED")).andReturn();
 
         Long applicationId = objectMapper.readTree(appResult.getResponse().getContentAsString()).get("id").asLong();
 
-        mockMvc.perform(post("/api/v1/jobs/" + jobId + "/applications")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/jobs/" + jobId + "/applications").with(user(studentApplicant.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "applicantId": %d,
                                   "resumeUrl": "https://example.com/meena-resume.pdf"
@@ -180,56 +169,45 @@ class JobControllerIntegrationTest {
 
         // Poster shortlists applicant -> 200 OK
         mockMvc.perform(patch("/api/v1/jobs/" + jobId + "/applications/" + applicationId + "/status")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "actorUserId": %d,
-                                  "status": "SHORTLISTED"
-                                }
-                                """.formatted(alumniPoster.getId())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("SHORTLISTED"));
+                .with(user(alumniPoster.getEmail()).roles("ALUMNI")).contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "status": "SHORTLISTED"
+                        }
+                        """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("SHORTLISTED"));
 
         // Student requests referral and alumni approves
-        MvcResult refResult = mockMvc.perform(post("/api/v1/jobs/" + jobId + "/referrals")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        MvcResult refResult = mockMvc
+                .perform(post("/api/v1/jobs/" + jobId + "/referrals")
+                        .with(user(studentApplicant.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "requesterId": %d,
                                   "alumniId": %d,
                                   "message": "Could you please refer me for this role?"
                                 }
                                 """.formatted(studentApplicant.getId(), alumniPoster.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andReturn();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("PENDING")).andReturn();
 
         Long referralId = objectMapper.readTree(refResult.getResponse().getContentAsString()).get("id").asLong();
 
         mockMvc.perform(patch("/api/v1/jobs/referrals/" + referralId + "/status")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "actorUserId": %d,
-                                  "status": "APPROVED"
-                                }
-                                """.formatted(alumniPoster.getId())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("APPROVED"));
+                .with(user(alumniPoster.getEmail()).roles("ALUMNI")).contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "status": "APPROVED"
+                        }
+                        """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"));
 
         // Close job, then soft delete
-        mockMvc.perform(patch("/api/v1/jobs/" + jobId + "/close")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "actorUserId": %d }
-                                """.formatted(alumniPoster.getId())))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/api/v1/jobs/" + jobId + "/close").with(user(alumniPoster.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "actorUserId": %d }
+                        """.formatted(alumniPoster.getId()))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CLOSED"));
 
-        mockMvc.perform(delete("/api/v1/jobs/" + jobId))
+        mockMvc.perform(delete("/api/v1/jobs/" + jobId).with(user(alumniPoster.getEmail()).roles("ALUMNI")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/jobs/" + jobId))
+        mockMvc.perform(get("/api/v1/jobs/" + jobId).with(user(alumniPoster.getEmail()).roles("ALUMNI")))
                 .andExpect(status().isNotFound());
 
         Job deletedJob = jobRepository.findById(jobId).orElseThrow();

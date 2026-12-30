@@ -6,16 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record SubmitEventReviewRequest(
-        @Schema(example = "2")
-        @NotNull(message = "Reviewer user ID is required")
-        Long reviewerId,
+        @Schema(example = "APPROVED") @NotNull(message = "Review decision is required") ReviewDecision decision,
 
-        @Schema(example = "APPROVED")
-        @NotNull(message = "Review decision is required")
-        ReviewDecision decision,
-
-        @Schema(example = "Event agenda and venue details verified.")
-        @Size(max = 1000, message = "Comments must not exceed 1000 characters")
-        String comments
-) {
+        @Schema(example = "Event agenda and venue details verified.") @Size(max = 1000, message = "Comments must not exceed 1000 characters") String comments) {
 }

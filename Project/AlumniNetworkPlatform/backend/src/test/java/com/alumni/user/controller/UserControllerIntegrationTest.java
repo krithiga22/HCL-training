@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -64,14 +65,10 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        MvcResult result = mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value("priya.nair@alumni.edu"))
+        MvcResult result = mockMvc.perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.email").value("priya.nair@alumni.edu"))
                 .andExpect(jsonPath("$.accountStatus").value("PENDING_VERIFICATION"))
-                .andExpect(jsonPath("$.password").doesNotExist())
-                .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.password").doesNotExist()).andExpect(jsonPath("$.passwordHash").doesNotExist())
                 .andReturn();
 
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
@@ -93,11 +90,8 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.title").value("Forbidden"));
+        mockMvc.perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.title").value("Forbidden"));
     }
 
     @Test
@@ -111,16 +105,11 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
+        mockMvc.perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.title").value("Conflict"));
+        mockMvc.perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.title").value("Conflict"));
 
         String invalidBody = """
                 {
@@ -131,11 +120,8 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidBody))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors").isArray());
+        mockMvc.perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(invalidBody))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors").isArray());
     }
 
     @Test
@@ -149,14 +135,11 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        MvcResult createdResult = mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(createBody))
-                .andExpect(status().isCreated())
-                .andReturn();
+        MvcResult createdResult = mockMvc
+                .perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(createBody))
+                .andExpect(status().isCreated()).andReturn();
 
-        Long userId = objectMapper.readTree(createdResult.getResponse().getContentAsString())
-                .get("id").asLong();
+        Long userId = objectMapper.readTree(createdResult.getResponse().getContentAsString()).get("id").asLong();
 
         String updateBody = """
                 {
@@ -165,23 +148,21 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(put("/api/v1/users/{id}", userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(updateBody))
-                .andExpect(status().isOk())
+        mockMvc.perform(put("/api/v1/users/{id}", userId).with(user("divya@alumni.edu").roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content(updateBody)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("Divya B"))
                 .andExpect(jsonPath("$.email").value("divya.updated@alumni.edu"));
 
-        mockMvc.perform(delete("/api/v1/users/{id}", userId))
+        mockMvc.perform(delete("/api/v1/users/{id}", userId).with(user("divya.updated@alumni.edu").roles("STUDENT")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/users/{id}", userId))
+        saveAdmin("admin@alumni.edu");
+
+        mockMvc.perform(get("/api/v1/users/{id}", userId).with(user("admin@alumni.edu").roles("ADMIN")))
                 .andExpect(status().isNotFound());
 
-        mockMvc.perform(put("/api/v1/users/{id}", userId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(updateBody))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(put("/api/v1/users/{id}", userId).with(user("admin@alumni.edu").roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(updateBody)).andExpect(status().isNotFound());
 
         User raw = userRepository.findById(userId).orElseThrow();
         assertTrue(raw.isDeleted());
@@ -209,13 +190,10 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        MvcResult alumniRes = mockMvc.perform(post("/api/v1/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(registerAlumni))
-                .andExpect(status().isCreated())
-                .andReturn();
-        Long alumniId = objectMapper.readTree(alumniRes.getResponse().getContentAsString())
-                .get("id").asLong();
+        MvcResult alumniRes = mockMvc
+                .perform(post("/api/v1/users").contentType(MediaType.APPLICATION_JSON).content(registerAlumni))
+                .andExpect(status().isCreated()).andReturn();
+        Long alumniId = objectMapper.readTree(alumniRes.getResponse().getContentAsString()).get("id").asLong();
 
         String submitVerification = """
                 {
@@ -225,40 +203,36 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        mockMvc.perform(post("/api/v1/users/{id}/verification", alumniId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(submitVerification))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING"));
+        mockMvc.perform(
+                post("/api/v1/users/{id}/verification", alumniId).with(user("vikram@alumni.edu").roles("ALUMNI"))
+                        .contentType(MediaType.APPLICATION_JSON).content(submitVerification))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("PENDING"));
 
         // Non-admin cannot approve verification
         String nonAdminReview = """
                 {
-                  "adminUserId": %d,
                   "status": "APPROVED",
                   "remarks": "Self-approval attempt"
                 }
-                """.formatted(alumniId);
+                """;
 
-        mockMvc.perform(patch("/api/v1/users/{id}/verification", alumniId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(nonAdminReview))
+        mockMvc.perform(
+                patch("/api/v1/users/{id}/verification", alumniId).with(user("vikram@alumni.edu").roles("ALUMNI"))
+                        .contentType(MediaType.APPLICATION_JSON).content(nonAdminReview))
                 .andExpect(status().isForbidden());
 
         // Real admin approves verification and activates the alumni account
         String adminReview = """
                 {
-                  "adminUserId": %d,
                   "status": "APPROVED",
                   "remarks": "Verified against college records"
                 }
-                """.formatted(savedAdmin.getId());
+                """;
 
-        mockMvc.perform(patch("/api/v1/users/{id}/verification", alumniId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(adminReview))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("APPROVED"));
+        mockMvc.perform(
+                patch("/api/v1/users/{id}/verification", alumniId).with(user(savedAdmin.getEmail()).roles("ADMIN"))
+                        .contentType(MediaType.APPLICATION_JSON).content(adminReview))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"));
 
         User approvedAlumni = userRepository.findById(alumniId).orElseThrow();
         assertEquals(AccountStatus.ACTIVE, approvedAlumni.getAccountStatus());
@@ -266,21 +240,28 @@ class UserControllerIntegrationTest {
 
     @Test
     void invalidPathIdAndInvalidSortFieldReturnStructuredBadRequest() throws Exception {
-        mockMvc.perform(get("/api/v1/users/-5"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Validation Failed"))
+        saveAdmin("admin@alumni.edu");
+
+        mockMvc.perform(get("/api/v1/users/-5").with(user("admin@alumni.edu").roles("ADMIN")))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.title").value("Validation Failed"))
                 .andExpect(jsonPath("$.errors").isArray());
 
-        mockMvc.perform(get("/api/v1/users")
-                        .param("sortBy", "passwordHash")
-                        .param("sortDir", "ASC"))
-                .andExpect(status().isBadRequest())
+        mockMvc.perform(get("/api/v1/users").with(user("admin@alumni.edu").roles("ADMIN"))
+                .param("sortBy", "passwordHash").param("sortDir", "ASC")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title").value("Bad Request"));
 
-        mockMvc.perform(get("/api/v1/users")
-                        .param("sortBy", "fullName")
-                        .param("sortDir", "DESC"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isArray());
+        mockMvc.perform(get("/api/v1/users").with(user("admin@alumni.edu").roles("ADMIN")).param("sortBy", "fullName")
+                .param("sortDir", "DESC")).andExpect(status().isOk()).andExpect(jsonPath("$.content").isArray());
+    }
+
+    private User saveAdmin(String email) {
+        Role adminRole = roleRepository.findByName("ADMIN").orElseThrow();
+        User admin = new User();
+        admin.setFullName("Test Admin");
+        admin.setEmail(email);
+        admin.setPasswordHash(passwordEncoder.encode("AdminPass@123"));
+        admin.setAccountStatus(AccountStatus.ACTIVE);
+        admin.setRoles(new HashSet<>(Set.of(adminRole)));
+        return userRepository.saveAndFlush(admin);
     }
 }

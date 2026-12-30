@@ -28,6 +28,9 @@
 	</scm>
 	<properties>
 		<java.version>21</java.version>
+		<sonar.projectKey>books-api</sonar.projectKey>
+		<sonar.projectName>Books API</sonar.projectName>
+		<sonar.host.url>http://localhost:9000</sonar.host.url>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -173,6 +176,12 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+			<!-- SonarScanner for Maven (token passed via -Dsonar.token or SONAR_TOKEN env var) -->
+			<plugin>
+				<groupId>org.sonarsource.scanner.maven</groupId>
+				<artifactId>sonar-maven-plugin</artifactId>
+				<version>4.0.0.4121</version>
 			</plugin>
 		</plugins>
 	</build>

@@ -11,11 +11,11 @@ import java.util.Optional;
 
 public interface AlumniVerificationRepository extends JpaRepository<AlumniVerification, Long> {
 
-    @EntityGraph(attributePaths = {"user", "reviewedBy"})
+    @EntityGraph(attributePaths = { "user", "reviewedBy" })
     Optional<AlumniVerification> findByUserId(Long userId);
 
     boolean existsByUserId(Long userId);
 
-    @EntityGraph(attributePaths = {"user", "reviewedBy"})
+    @EntityGraph(attributePaths = { "user", "reviewedBy" })
     Page<AlumniVerification> findAllByStatusAndUserIsDeletedFalse(VerificationStatus status, Pageable pageable);
 }

@@ -20,29 +20,23 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             """)
     Optional<Notification> findActiveByIdWithRecipient(@Param("id") Long id);
 
-    @Query(
-            value = """
-                    SELECT n FROM Notification n
-                    JOIN FETCH n.recipient r
-                    WHERE r.id = :recipientId
-                      AND r.isDeleted = false
-                      AND n.isDeleted = false
-                      AND (:isRead IS NULL OR n.isRead = :isRead)
-                    """,
-            countQuery = """
-                    SELECT COUNT(n) FROM Notification n
-                    JOIN n.recipient r
-                    WHERE r.id = :recipientId
-                      AND r.isDeleted = false
-                      AND n.isDeleted = false
-                      AND (:isRead IS NULL OR n.isRead = :isRead)
-                    """
-    )
-    Page<Notification> findActiveByRecipient(
-            @Param("recipientId") Long recipientId,
-            @Param("isRead") Boolean isRead,
-            Pageable pageable
-    );
+    @Query(value = """
+            SELECT n FROM Notification n
+            JOIN FETCH n.recipient r
+            WHERE r.id = :recipientId
+              AND r.isDeleted = false
+              AND n.isDeleted = false
+              AND (:isRead IS NULL OR n.isRead = :isRead)
+            """, countQuery = """
+            SELECT COUNT(n) FROM Notification n
+            JOIN n.recipient r
+            WHERE r.id = :recipientId
+              AND r.isDeleted = false
+              AND n.isDeleted = false
+              AND (:isRead IS NULL OR n.isRead = :isRead)
+            """)
+    Page<Notification> findActiveByRecipient(@Param("recipientId") Long recipientId, @Param("isRead") Boolean isRead,
+            Pageable pageable);
 
     long countByRecipientIdAndIsDeletedFalseAndIsReadFalse(Long recipientId);
 
@@ -54,8 +48,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
               AND n.isDeleted = false
               AND n.isRead = false
             """)
-    int markAllAsReadForRecipient(
-            @Param("recipientId") Long recipientId,
-            @Param("updatedAt") Instant updatedAt
-    );
+    int markAllAsReadForRecipient(@Param("recipientId") Long recipientId, @Param("updatedAt") Instant updatedAt);
 }

@@ -27,6 +27,7 @@ import java.util.Set;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -86,12 +87,10 @@ class EventControllerIntegrationTest {
                 }
                 """.formatted(organizer.getId(), futureDate);
 
-        MvcResult createResult = mockMvc.perform(post("/api/v1/events")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(createBody))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("DRAFT"))
-                .andReturn();
+        MvcResult createResult = mockMvc
+                .perform(post("/api/v1/events").with(user(organizer.getEmail()).roles("ALUMNI"))
+                        .contentType(MediaType.APPLICATION_JSON).content(createBody))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("DRAFT")).andReturn();
 
         Long eventId = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asLong();
 
@@ -106,90 +105,73 @@ class EventControllerIntegrationTest {
                 }
                 """.formatted(futureDate);
 
-        mockMvc.perform(put("/api/v1/events/" + eventId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(updateBody))
-                .andExpect(status().isOk())
+        mockMvc.perform(put("/api/v1/events/" + eventId).with(user(organizer.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content(updateBody)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Spring Boot & MySQL Workshop"));
 
         // Submit for review
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/submit")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "actorUserId": %d }
-                                """.formatted(organizer.getId())))
-                .andExpect(status().isOk())
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/submit").with(user(organizer.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "actorUserId": %d }
+                        """.formatted(organizer.getId()))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING_REVIEW"));
 
         // ADMIN without EVENT_REVIEWER role cannot review events
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/reviews")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "reviewerId": %d,
-                                  "decision": "APPROVED",
-                                  "comments": "Admin trying to approve"
-                                }
-                                """.formatted(adminUser.getId())))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/reviews").with(user(adminUser.getEmail()).roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "decision": "APPROVED",
+                          "comments": "Admin trying to approve"
+                        }
+                        """)).andExpect(status().isForbidden());
 
         // EVENT_REVIEWER requests changes without comments -> 400
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/reviews")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/reviews").with(user(reviewer.getEmail()).roles("EVENT_REVIEWER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
-                                  "reviewerId": %d,
                                   "decision": "CHANGES_REQUESTED",
                                   "comments": ""
                                 }
-                                """.formatted(reviewer.getId())))
+                                """))
                 .andExpect(status().isBadRequest());
 
         // EVENT_REVIEWER requests changes with comment -> CHANGES_REQUESTED
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/reviews")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/reviews").with(user(reviewer.getEmail()).roles("EVENT_REVIEWER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
-                                  "reviewerId": %d,
                                   "decision": "CHANGES_REQUESTED",
                                   "comments": "Please mention prerequisite skills."
                                 }
-                                """.formatted(reviewer.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.decision").value("CHANGES_REQUESTED"));
+                                """))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.decision").value("CHANGES_REQUESTED"));
 
         // Resubmit and approve
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/submit")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "actorUserId": %d }
-                                """.formatted(organizer.getId())))
-                .andExpect(status().isOk())
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/submit").with(user(organizer.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "actorUserId": %d }
+                        """.formatted(organizer.getId()))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING_REVIEW"));
 
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/reviews")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/reviews").with(user(reviewer.getEmail()).roles("EVENT_REVIEWER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
-                                  "reviewerId": %d,
                                   "decision": "APPROVED",
                                   "comments": "All details look good."
                                 }
-                                """.formatted(reviewer.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.decision").value("APPROVED"));
+                                """))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.decision").value("APPROVED"));
 
-        mockMvc.perform(get("/api/v1/events/" + eventId + "/reviews"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+        mockMvc.perform(get("/api/v1/events/" + eventId + "/reviews").with(user(organizer.getEmail()).roles("ALUMNI")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
 
         // Publish approved event
-        mockMvc.perform(patch("/api/v1/events/" + eventId + "/publish")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "actorUserId": %d }
-                                """.formatted(organizer.getId())))
-                .andExpect(status().isOk())
+        mockMvc.perform(patch("/api/v1/events/" + eventId + "/publish").with(user(organizer.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "actorUserId": %d }
+                        """.formatted(organizer.getId()))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PUBLISHED"));
     }
 
@@ -206,91 +188,80 @@ class EventControllerIntegrationTest {
                 }
                 """.formatted(organizer.getId(), futureDate);
 
-        MvcResult createResult = mockMvc.perform(post("/api/v1/events")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(createBody))
-                .andExpect(status().isCreated())
-                .andReturn();
+        MvcResult createResult = mockMvc
+                .perform(post("/api/v1/events").with(user(organizer.getEmail()).roles("ALUMNI"))
+                        .contentType(MediaType.APPLICATION_JSON).content(createBody))
+                .andExpect(status().isCreated()).andReturn();
 
         Long eventId = objectMapper.readTree(createResult.getResponse().getContentAsString()).get("id").asLong();
 
         // RSVP on DRAFT event is blocked
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/rsvps").with(user(studentAttendee.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 { "userId": %d }
                                 """.formatted(studentAttendee.getId())))
                 .andExpect(status().isBadRequest());
 
         // Move through submit -> approve -> publish
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/submit")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "actorUserId": %d }
-                                """.formatted(organizer.getId())))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/submit").with(user(organizer.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "actorUserId": %d }
+                        """.formatted(organizer.getId()))).andExpect(status().isOk());
 
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/reviews")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/reviews").with(user(reviewer.getEmail()).roles("EVENT_REVIEWER"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
-                                  "reviewerId": %d,
                                   "decision": "APPROVED",
                                   "comments": "Approved"
                                 }
-                                """.formatted(reviewer.getId())))
+                                """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/api/v1/events/" + eventId + "/publish")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "actorUserId": %d }
-                                """.formatted(organizer.getId())))
-                .andExpect(status().isOk());
+        mockMvc.perform(patch("/api/v1/events/" + eventId + "/publish").with(user(organizer.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "actorUserId": %d }
+                        """.formatted(organizer.getId()))).andExpect(status().isOk());
 
         // Student reserves the 1 available seat
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/rsvps").with(user(studentAttendee.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 { "userId": %d }
                                 """.formatted(studentAttendee.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("CONFIRMED"));
 
         // Duplicate RSVP -> 409 Conflict
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        mockMvc.perform(
+                post("/api/v1/events/" + eventId + "/rsvps").with(user(studentAttendee.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 { "userId": %d }
                                 """.formatted(studentAttendee.getId())))
                 .andExpect(status().isConflict());
 
         // Second user blocked because capacity=1 is full -> 400
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "userId": %d }
-                                """.formatted(adminUser.getId())))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps").with(user(adminUser.getEmail()).roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "userId": %d }
+                        """.formatted(adminUser.getId()))).andExpect(status().isBadRequest());
 
         // Student cancels -> admin can now RSVP
-        mockMvc.perform(delete("/api/v1/events/" + eventId + "/rsvps/" + studentAttendee.getId()))
-                .andExpect(status().isOk())
+        mockMvc.perform(delete("/api/v1/events/" + eventId + "/rsvps/" + studentAttendee.getId())
+                .with(user(studentAttendee.getEmail()).roles("STUDENT"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
 
-        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "userId": %d }
-                                """.formatted(adminUser.getId())))
-                .andExpect(status().isCreated())
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/rsvps").with(user(adminUser.getEmail()).roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "userId": %d }
+                        """.formatted(adminUser.getId()))).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("CONFIRMED"));
 
         // Soft delete event
-        mockMvc.perform(delete("/api/v1/events/" + eventId))
+        mockMvc.perform(delete("/api/v1/events/" + eventId).with(user(organizer.getEmail()).roles("ALUMNI")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/events/" + eventId))
+        mockMvc.perform(get("/api/v1/events/" + eventId).with(user(organizer.getEmail()).roles("ALUMNI")))
                 .andExpect(status().isNotFound());
 
         Event deletedEvent = eventRepository.findById(eventId).orElseThrow();

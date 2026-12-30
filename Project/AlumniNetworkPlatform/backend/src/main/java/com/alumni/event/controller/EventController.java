@@ -26,6 +26,7 @@ import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -54,24 +55,19 @@ public class EventController {
 
     @PostMapping
     @Operation(summary = "Create a new event", description = "Creates an event in DRAFT status for an ACTIVE user with a future eventDate.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Draft event created"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Draft event created"),
             @ApiResponse(responseCode = "400", description = "Validation or business rule error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active creator user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+            @ApiResponse(responseCode = "404", description = "Active creator user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<EventResponse> createEvent(@Valid @RequestBody CreateEventRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(request));
     }
 
     @GetMapping
     @Operation(summary = "Search active events", description = "Filters by status and location with pagination and sorting.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Events page returned"),
-            @ApiResponse(responseCode = "400", description = "Invalid pagination or sort parameter", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Events page returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid pagination or sort parameter", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<PageResponse<EventResponse>> getActiveEvents(
-            @RequestParam(required = false) EventStatus status,
-            @RequestParam(required = false) String location,
+            @RequestParam(required = false) EventStatus status, @RequestParam(required = false) String location,
             @Parameter(description = "Zero-based page index", example = "0") @RequestParam(defaultValue = "0") @Min(0) int page,
             @Parameter(description = "Page size (1-100)", example = "20") @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @Parameter(description = "Sort field (id, title, eventDate, capacity, status, createdAt)", example = "eventDate") @RequestParam(defaultValue = "eventDate") String sortBy,
@@ -81,33 +77,26 @@ public class EventController {
 
     @GetMapping("/{eventId}")
     @Operation(summary = "Get an active event by ID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Event found"),
-            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Event found"),
+            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<EventResponse> getEventById(@PathVariable @Positive Long eventId) {
         return ResponseEntity.ok(eventService.getEventById(eventId));
     }
 
     @PutMapping("/{eventId}")
     @Operation(summary = "Update a DRAFT or CHANGES_REQUESTED event")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Event updated"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Event updated"),
             @ApiResponse(responseCode = "400", description = "Validation, status, or capacity error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventResponse> updateEvent(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventResponse> updateEvent(@PathVariable @Positive Long eventId,
             @Valid @RequestBody UpdateEventRequest request) {
         return ResponseEntity.ok(eventService.updateEvent(eventId, request));
     }
 
     @DeleteMapping("/{eventId}")
     @Operation(summary = "Soft delete an event")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Event soft-deleted"),
-            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Event soft-deleted"),
+            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<Void> softDeleteEvent(@PathVariable @Positive Long eventId) {
         eventService.softDeleteEvent(eventId);
         return ResponseEntity.noContent().build();
@@ -115,95 +104,75 @@ public class EventController {
 
     @PostMapping("/{eventId}/submit")
     @Operation(summary = "Submit event for review", description = "Transitions DRAFT or CHANGES_REQUESTED event to PENDING_REVIEW.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Event submitted for review"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Event submitted for review"),
             @ApiResponse(responseCode = "400", description = "Invalid state or past eventDate", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "403", description = "Actor is not event creator or ADMIN", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Event or user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventResponse> submitForReview(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "404", description = "Event or user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventResponse> submitForReview(@PathVariable @Positive Long eventId,
             @Valid @RequestBody EventActorRequest request) {
         return ResponseEntity.ok(eventService.submitForReview(eventId, request));
     }
 
+    @PreAuthorize("hasRole('EVENT_REVIEWER')")
     @PostMapping("/{eventId}/reviews")
     @Operation(summary = "Review a pending event (requires EVENT_REVIEWER role)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Event review recorded"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Event review recorded"),
             @ApiResponse(responseCode = "400", description = "Invalid state or missing comments for rejection/changes", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "403", description = "Reviewer lacks EVENT_REVIEWER role or is the creator", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Event or reviewer not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventReviewResponse> reviewEvent(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "404", description = "Event or reviewer not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventReviewResponse> reviewEvent(@PathVariable @Positive Long eventId,
             @Valid @RequestBody SubmitEventReviewRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventService.reviewEvent(eventId, request));
     }
 
     @GetMapping("/{eventId}/reviews")
     @Operation(summary = "Get review history for an active event")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Review history returned"),
-            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Review history returned"),
+            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<List<EventReviewResponse>> getEventReviews(@PathVariable @Positive Long eventId) {
         return ResponseEntity.ok(eventService.getEventReviews(eventId));
     }
 
     @PatchMapping("/{eventId}/publish")
     @Operation(summary = "Publish an APPROVED event")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Event published"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Event published"),
             @ApiResponse(responseCode = "400", description = "Event is not APPROVED or date is in the past", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "403", description = "Actor is not event creator or ADMIN", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Event or actor not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventResponse> publishEvent(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "404", description = "Event or actor not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventResponse> publishEvent(@PathVariable @Positive Long eventId,
             @Valid @RequestBody EventActorRequest request) {
         return ResponseEntity.ok(eventService.publishEvent(eventId, request));
     }
 
     @PatchMapping("/{eventId}/cancel")
     @Operation(summary = "Cancel an event")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Event cancelled"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Event cancelled"),
             @ApiResponse(responseCode = "400", description = "Event is already CANCELLED or REJECTED", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "403", description = "Actor is not event creator or ADMIN", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Event or actor not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventResponse> cancelEvent(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "404", description = "Event or actor not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventResponse> cancelEvent(@PathVariable @Positive Long eventId,
             @Valid @RequestBody EventActorRequest request) {
         return ResponseEntity.ok(eventService.cancelEvent(eventId, request));
     }
 
     @PostMapping("/{eventId}/rsvps")
     @Operation(summary = "Register an RSVP for a PUBLISHED event", description = "Locks the event row inside the transaction to enforce capacity safely.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "RSVP confirmed"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "RSVP confirmed"),
             @ApiResponse(responseCode = "400", description = "Event not PUBLISHED, expired, or full capacity reached", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Event or user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "409", description = "User already has a confirmed RSVP", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventRsvpResponse> rsvpForEvent(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "409", description = "User already has a confirmed RSVP", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventRsvpResponse> rsvpForEvent(@PathVariable @Positive Long eventId,
             @Valid @RequestBody EventRsvpRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(eventService.rsvpForEvent(eventId, request));
     }
 
     @GetMapping("/{eventId}/rsvps")
     @Operation(summary = "List RSVPs for an active event with pagination and sorting")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "RSVPs page returned"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "RSVPs page returned"),
             @ApiResponse(responseCode = "400", description = "Invalid pagination or sort parameter", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<PageResponse<EventRsvpResponse>> getEventRsvps(
-            @PathVariable @Positive Long eventId,
-            @RequestParam(required = false) RsvpStatus status,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @ApiResponse(responseCode = "404", description = "Active event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<PageResponse<EventRsvpResponse>> getEventRsvps(@PathVariable @Positive Long eventId,
+            @RequestParam(required = false) RsvpStatus status, @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "registeredAt") String sortBy,
             @RequestParam(defaultValue = "ASC") String sortDir) {
@@ -212,13 +181,10 @@ public class EventController {
 
     @DeleteMapping("/{eventId}/rsvps/{userId}")
     @Operation(summary = "Cancel a user's RSVP for an event")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "RSVP cancelled"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "RSVP cancelled"),
             @ApiResponse(responseCode = "400", description = "RSVP already cancelled", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Event or RSVP not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<EventRsvpResponse> cancelRsvp(
-            @PathVariable @Positive Long eventId,
+            @ApiResponse(responseCode = "404", description = "Event or RSVP not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<EventRsvpResponse> cancelRsvp(@PathVariable @Positive Long eventId,
             @PathVariable @Positive Long userId) {
         return ResponseEntity.ok(eventService.cancelRsvp(eventId, userId));
     }

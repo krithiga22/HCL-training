@@ -48,11 +48,9 @@ public class NotificationController {
 
     @PostMapping
     @Operation(summary = "Create an in-application notification")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Notification created"),
+    @ApiResponses({ @ApiResponse(responseCode = "201", description = "Notification created"),
             @ApiResponse(responseCode = "400", description = "Validation error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active recipient user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+            @ApiResponse(responseCode = "404", description = "Active recipient user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<NotificationResponse> createNotification(
             @Valid @RequestBody CreateNotificationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(notificationService.createNotification(request));
@@ -60,74 +58,58 @@ public class NotificationController {
 
     @GetMapping("/{notificationId}")
     @Operation(summary = "Get an active notification by ID")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Notification found"),
-            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Notification found"),
+            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<NotificationResponse> getNotificationById(@PathVariable @Positive Long notificationId) {
         return ResponseEntity.ok(notificationService.getNotificationById(notificationId));
     }
 
     @GetMapping("/user/{recipientId}")
     @Operation(summary = "List active notifications for a user", description = "Supports optional isRead filter, pagination, and sorting.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Notifications page returned"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Notifications page returned"),
             @ApiResponse(responseCode = "400", description = "Invalid pagination or sort parameter", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+            @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<PageResponse<NotificationResponse>> getUserNotifications(
-            @PathVariable @Positive Long recipientId,
-            @RequestParam(required = false) Boolean isRead,
+            @PathVariable @Positive Long recipientId, @RequestParam(required = false) Boolean isRead,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @Parameter(description = "Sort field (id, createdAt, isRead, type, title)", example = "createdAt") @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "DESC") String sortDir) {
-        return ResponseEntity.ok(
-                notificationService.getUserNotifications(recipientId, isRead, page, size, sortBy, sortDir)
-        );
+        return ResponseEntity
+                .ok(notificationService.getUserNotifications(recipientId, isRead, page, size, sortBy, sortDir));
     }
 
     @GetMapping("/user/{recipientId}/unread-count")
     @Operation(summary = "Get unread notification count for a user")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Unread count returned"),
-            @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Unread count returned"),
+            @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<UnreadCountResponse> getUnreadCount(@PathVariable @Positive Long recipientId) {
         return ResponseEntity.ok(notificationService.getUnreadCount(recipientId));
     }
 
     @PutMapping("/{notificationId}")
     @Operation(summary = "Update an active notification")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Notification updated"),
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Notification updated"),
             @ApiResponse(responseCode = "400", description = "Validation error", content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<NotificationResponse> updateNotification(
-            @PathVariable @Positive Long notificationId,
+            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<NotificationResponse> updateNotification(@PathVariable @Positive Long notificationId,
             @Valid @RequestBody UpdateNotificationRequest request) {
         return ResponseEntity.ok(notificationService.updateNotification(notificationId, request));
     }
 
     @PatchMapping("/{notificationId}/read")
     @Operation(summary = "Mark an active notification as read or unread")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Notification read flag updated"),
-            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<NotificationResponse> markAsRead(
-            @PathVariable @Positive Long notificationId,
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Notification read flag updated"),
+            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
+    public ResponseEntity<NotificationResponse> markAsRead(@PathVariable @Positive Long notificationId,
             @RequestParam(defaultValue = "true") boolean read) {
         return ResponseEntity.ok(notificationService.markAsRead(notificationId, read));
     }
 
     @PatchMapping("/user/{recipientId}/read-all")
     @Operation(summary = "Mark all unread notifications for a user as read")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Updated count returned"),
-            @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Updated count returned"),
+            @ApiResponse(responseCode = "404", description = "Active user not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<Map<String, Integer>> markAllAsRead(@PathVariable @Positive Long recipientId) {
         int updatedCount = notificationService.markAllAsRead(recipientId);
         return ResponseEntity.ok(Map.of("updatedCount", updatedCount));
@@ -135,10 +117,8 @@ public class NotificationController {
 
     @DeleteMapping("/{notificationId}")
     @Operation(summary = "Soft delete a notification")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Notification soft-deleted"),
-            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    })
+    @ApiResponses({ @ApiResponse(responseCode = "204", description = "Notification soft-deleted"),
+            @ApiResponse(responseCode = "404", description = "Active notification not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class))) })
     public ResponseEntity<Void> softDeleteNotification(@PathVariable @Positive Long notificationId) {
         notificationService.softDeleteNotification(notificationId);
         return ResponseEntity.noContent().build();

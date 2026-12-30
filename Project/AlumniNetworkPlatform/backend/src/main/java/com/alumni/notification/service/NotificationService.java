@@ -12,14 +12,8 @@ public interface NotificationService {
 
     NotificationResponse getNotificationById(Long notificationId);
 
-    PageResponse<NotificationResponse> getUserNotifications(
-            Long recipientId,
-            Boolean isRead,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<NotificationResponse> getUserNotifications(Long recipientId, Boolean isRead, int page, int size,
+            String sortBy, String sortDir);
 
     UnreadCountResponse getUnreadCount(Long recipientId);
 

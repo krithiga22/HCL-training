@@ -1,8 +1,5 @@
 package com.alumni.job.entity;
 
 public enum EmploymentType {
-    FULL_TIME,
-    PART_TIME,
-    INTERNSHIP,
-    CONTRACT
+    FULL_TIME, PART_TIME, INTERNSHIP, CONTRACT
 }

@@ -10,6 +10,7 @@ import com.alumni.notification.dto.UnreadCountResponse;
 import com.alumni.notification.dto.UpdateNotificationRequest;
 import com.alumni.notification.entity.Notification;
 import com.alumni.notification.repository.NotificationRepository;
+import com.alumni.security.CurrentUserService;
 import com.alumni.user.entity.User;
 import com.alumni.user.repository.UserRepository;
 import org.slf4j.Logger;
@@ -26,23 +27,23 @@ import java.util.Set;
 public class NotificationServiceImpl implements NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationServiceImpl.class);
-    private static final Set<String> NOTIFICATION_SORT_FIELDS = Set.of(
-            "id", "createdAt", "isRead", "type", "title"
-    );
+    private static final Set<String> NOTIFICATION_SORT_FIELDS = Set.of("id", "createdAt", "isRead", "type", "title");
 
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
-    public NotificationServiceImpl(
-            NotificationRepository notificationRepository,
-            UserRepository userRepository) {
+    public NotificationServiceImpl(NotificationRepository notificationRepository, UserRepository userRepository,
+            CurrentUserService currentUserService) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     @Override
     @Transactional
     public NotificationResponse createNotification(CreateNotificationRequest request) {
+        currentUserService.requireOwnerOrAdmin(request.recipientId(), "create notifications for another user");
         User recipient = requireActiveUser(request.recipientId());
 
         Notification notification = new Notification();
@@ -62,28 +63,21 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional(readOnly = true)
     public NotificationResponse getNotificationById(Long notificationId) {
-        Notification notification = requireActiveNotification(notificationId);
+        Notification notification = requireOwnedActiveNotification(notificationId, "view this notification");
         return NotificationResponse.from(notification);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<NotificationResponse> getUserNotifications(
-            Long recipientId,
-            Boolean isRead,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir) {
+    public PageResponse<NotificationResponse> getUserNotifications(Long recipientId, Boolean isRead, int page, int size,
+            String sortBy, String sortDir) {
+        currentUserService.requireOwnerOrAdmin(recipientId, "view another user's notifications");
         requireActiveUser(recipientId);
-        String resolvedDir = (sortDir == null || sortDir.isBlank()) ? "DESC" : sortDir;
-        Pageable pageable = PaginationUtils.buildPageable(
-                page, size, sortBy, resolvedDir, "createdAt", NOTIFICATION_SORT_FIELDS
-        );
+        Pageable pageable = PaginationUtils.buildDescDefaultPageable(page, size, sortBy, sortDir, "createdAt",
+                NOTIFICATION_SORT_FIELDS);
 
         Page<NotificationResponse> pageData = notificationRepository
-                .findActiveByRecipient(recipientId, isRead, pageable)
-                .map(NotificationResponse::from);
+                .findActiveByRecipient(recipientId, isRead, pageable).map(NotificationResponse::from);
 
         return PageResponse.from(pageData);
     }
@@ -91,6 +85,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional(readOnly = true)
     public UnreadCountResponse getUnreadCount(Long recipientId) {
+        currentUserService.requireOwnerOrAdmin(recipientId, "view another user's unread count");
         requireActiveUser(recipientId);
         long count = notificationRepository.countByRecipientIdAndIsDeletedFalseAndIsReadFalse(recipientId);
         return new UnreadCountResponse(recipientId, count);
@@ -99,7 +94,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public NotificationResponse updateNotification(Long notificationId, UpdateNotificationRequest request) {
-        Notification notification = requireActiveNotification(notificationId);
+        Notification notification = requireOwnedActiveNotification(notificationId, "update this notification");
         notification.setType(request.type());
         notification.setTitle(request.title().trim());
         notification.setMessage(request.message().trim());
@@ -113,7 +108,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public NotificationResponse markAsRead(Long notificationId, boolean read) {
-        Notification notification = requireActiveNotification(notificationId);
+        Notification notification = requireOwnedActiveNotification(notificationId, "update this notification");
         notification.setRead(read);
 
         Notification updated = notificationRepository.save(notification);
@@ -124,6 +119,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public int markAllAsRead(Long recipientId) {
+        currentUserService.requireOwnerOrAdmin(recipientId, "mark another user's notifications as read");
         requireActiveUser(recipientId);
         int updated = notificationRepository.markAllAsReadForRecipient(recipientId, Instant.now());
         log.info("Marked {} notifications as read for recipientId={}", updated, recipientId);
@@ -133,17 +129,21 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public void softDeleteNotification(Long notificationId) {
-        Notification notification = requireActiveNotification(notificationId);
+        Notification notification = requireOwnedActiveNotification(notificationId, "delete this notification");
         notification.softDelete();
         notificationRepository.save(notification);
         log.info("Soft-deleted notification id={}", notificationId);
     }
 
     private Notification requireActiveNotification(Long notificationId) {
-        return notificationRepository.findActiveByIdWithRecipient(notificationId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Active notification not found with id: " + notificationId
-                ));
+        return notificationRepository.findActiveByIdWithRecipient(notificationId).orElseThrow(
+                () -> new ResourceNotFoundException("Active notification not found with id: " + notificationId));
+    }
+
+    private Notification requireOwnedActiveNotification(Long notificationId, String actionDescription) {
+        Notification notification = requireActiveNotification(notificationId);
+        currentUserService.requireOwnerOrAdmin(notification.getRecipient().getId(), actionDescription);
+        return notification;
     }
 
     private User requireActiveUser(Long userId) {

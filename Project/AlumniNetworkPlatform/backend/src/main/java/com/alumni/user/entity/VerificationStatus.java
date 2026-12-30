@@ -1,7 +1,5 @@
 package com.alumni.user.entity;
 
 public enum VerificationStatus {
-    PENDING,
-    APPROVED,
-    REJECTED
+    PENDING, APPROVED, REJECTED
 }

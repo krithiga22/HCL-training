@@ -20,17 +20,8 @@ public interface JobService {
 
     JobResponse getJobById(Long jobId);
 
-    PageResponse<JobResponse> getActiveJobs(
-            JobStatus status,
-            EmploymentType employmentType,
-            Boolean referralAvailable,
-            String company,
-            String location,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<JobResponse> getActiveJobs(JobStatus status, EmploymentType employmentType, Boolean referralAvailable,
+            String company, String location, int page, int size, String sortBy, String sortDir);
 
     JobResponse updateJob(Long jobId, UpdateJobRequest request);
 
@@ -40,45 +31,20 @@ public interface JobService {
 
     JobApplicationResponse applyForJob(Long jobId, ApplyJobRequest request);
 
-    PageResponse<JobApplicationResponse> getJobApplications(
-            Long jobId,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<JobApplicationResponse> getJobApplications(Long jobId, int page, int size, String sortBy,
+            String sortDir);
 
-    PageResponse<JobApplicationResponse> getUserApplications(
-            Long applicantId,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<JobApplicationResponse> getUserApplications(Long applicantId, int page, int size, String sortBy,
+            String sortDir);
 
-    JobApplicationResponse updateApplicationStatus(
-            Long jobId,
-            Long applicationId,
-            UpdateApplicationStatusRequest request
-    );
+    JobApplicationResponse updateApplicationStatus(Long jobId, Long applicationId,
+            UpdateApplicationStatusRequest request);
 
     ReferralResponse requestReferral(Long jobId, CreateReferralRequest request);
 
-    PageResponse<ReferralResponse> getJobReferrals(
-            Long jobId,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<ReferralResponse> getJobReferrals(Long jobId, int page, int size, String sortBy, String sortDir);
 
-    PageResponse<ReferralResponse> getAlumniReferrals(
-            Long alumniId,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir
-    );
+    PageResponse<ReferralResponse> getAlumniReferrals(Long alumniId, int page, int size, String sortBy, String sortDir);
 
     ReferralResponse updateReferralStatus(Long referralId, UpdateReferralStatusRequest request);
 }

@@ -26,6 +26,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -71,23 +72,21 @@ class MentorshipControllerIntegrationTest {
     @Test
     void mentorRegistrationCapacityWorkflowAndSoftDeleteWorkEndToEnd() throws Exception {
         // Student cannot register as mentor -> 403 Forbidden
-        mockMvc.perform(post("/api/v1/mentorship/mentors")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "userId": %d,
-                                  "expertiseArea": "Java",
-                                  "yearsOfExperience": 1,
-                                  "maxMentees": 2,
-                                  "available": true
-                                }
-                                """.formatted(studentOne.getId())))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/v1/mentorship/mentors").with(user(studentOne.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "userId": %d,
+                          "expertiseArea": "Java",
+                          "yearsOfExperience": 1,
+                          "maxMentees": 2,
+                          "available": true
+                        }
+                        """.formatted(studentOne.getId()))).andExpect(status().isForbidden());
 
         // Alumni registers as mentor with maxMentees = 1
-        MvcResult mentorResult = mockMvc.perform(post("/api/v1/mentorship/mentors")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        MvcResult mentorResult = mockMvc
+                .perform(post("/api/v1/mentorship/mentors").with(user(alumniUser.getEmail()).roles("ALUMNI"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "userId": %d,
                                   "expertiseArea": "Java 21, Spring Boot, System Design",
@@ -97,53 +96,43 @@ class MentorshipControllerIntegrationTest {
                                   "bio": "Helping final-year students prepare for backend interviews."
                                 }
                                 """.formatted(alumniUser.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.remainingCapacity").value(1))
-                .andReturn();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.remainingCapacity").value(1)).andReturn();
 
         Long mentorId = objectMapper.readTree(mentorResult.getResponse().getContentAsString()).get("id").asLong();
 
         // Duplicate mentor registration -> 409 Conflict
-        mockMvc.perform(post("/api/v1/mentorship/mentors")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "userId": %d,
-                                  "expertiseArea": "Java",
-                                  "yearsOfExperience": 6,
-                                  "maxMentees": 2,
-                                  "available": true
-                                }
-                                """.formatted(alumniUser.getId())))
-                .andExpect(status().isConflict());
+        mockMvc.perform(post("/api/v1/mentorship/mentors").with(user(alumniUser.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "userId": %d,
+                          "expertiseArea": "Java",
+                          "yearsOfExperience": 6,
+                          "maxMentees": 2,
+                          "available": true
+                        }
+                        """.formatted(alumniUser.getId()))).andExpect(status().isConflict());
 
         // Search active mentors by expertise
-        mockMvc.perform(get("/api/v1/mentorship/mentors")
-                        .param("expertise", "Spring Boot")
-                        .param("available", "true"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].id").value(mentorId));
+        mockMvc.perform(get("/api/v1/mentorship/mentors").with(user(studentOne.getEmail()).roles("STUDENT"))
+                .param("expertise", "Spring Boot").param("available", "true")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1))).andExpect(jsonPath("$.content[0].id").value(mentorId));
 
         // Update mentor bio
-        mockMvc.perform(put("/api/v1/mentorship/mentors/" + mentorId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "expertiseArea": "Java 21, Spring Boot, MySQL",
-                                  "yearsOfExperience": 7,
-                                  "maxMentees": 1,
-                                  "available": true,
-                                  "bio": "Updated mentor bio"
-                                }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.yearsOfExperience").value(7));
+        mockMvc.perform(put("/api/v1/mentorship/mentors/" + mentorId).with(user(alumniUser.getEmail()).roles("ALUMNI"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "expertiseArea": "Java 21, Spring Boot, MySQL",
+                          "yearsOfExperience": 7,
+                          "maxMentees": 1,
+                          "available": true,
+                          "bio": "Updated mentor bio"
+                        }
+                        """)).andExpect(status().isOk()).andExpect(jsonPath("$.yearsOfExperience").value(7));
 
         // Student 1 submits mentorship request
-        MvcResult reqOneResult = mockMvc.perform(post("/api/v1/mentorship/requests")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
+        MvcResult reqOneResult = mockMvc
+                .perform(post("/api/v1/mentorship/requests").with(user(studentOne.getEmail()).roles("STUDENT"))
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {
                                   "mentorId": %d,
                                   "studentId": %d,
@@ -151,94 +140,76 @@ class MentorshipControllerIntegrationTest {
                                   "message": "Looking for weekly guidance."
                                 }
                                 """.formatted(mentorId, studentOne.getId())))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andReturn();
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("PENDING")).andReturn();
 
         Long reqOneId = objectMapper.readTree(reqOneResult.getResponse().getContentAsString()).get("id").asLong();
 
         // Duplicate active request by Student 1 -> 409 Conflict
-        mockMvc.perform(post("/api/v1/mentorship/requests")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "mentorId": %d,
-                                  "studentId": %d,
-                                  "topic": "Duplicate Request"
-                                }
-                                """.formatted(mentorId, studentOne.getId())))
-                .andExpect(status().isConflict());
+        mockMvc.perform(post("/api/v1/mentorship/requests").with(user(studentOne.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "mentorId": %d,
+                          "studentId": %d,
+                          "topic": "Duplicate Request"
+                        }
+                        """.formatted(mentorId, studentOne.getId()))).andExpect(status().isConflict());
 
         // Student cannot accept their own mentorship request -> 403 Forbidden
         mockMvc.perform(patch("/api/v1/mentorship/requests/" + reqOneId + "/status")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "actorUserId": %d,
-                                  "status": "ACCEPTED"
-                                }
-                                """.formatted(studentOne.getId())))
-                .andExpect(status().isForbidden());
+                .with(user(studentOne.getEmail()).roles("STUDENT")).contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "status": "ACCEPTED"
+                        }
+                        """)).andExpect(status().isForbidden());
 
         // Mentor accepts Student 1 -> capacity becomes full (0 remaining)
         mockMvc.perform(patch("/api/v1/mentorship/requests/" + reqOneId + "/status")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "actorUserId": %d,
-                                  "status": "ACCEPTED"
-                                }
-                                """.formatted(alumniUser.getId())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+                .with(user(alumniUser.getEmail()).roles("ALUMNI")).contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "status": "ACCEPTED"
+                        }
+                        """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACCEPTED"));
 
-        mockMvc.perform(get("/api/v1/mentorship/mentors/" + mentorId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activeMenteeCount").value(1))
+        mockMvc.perform(
+                get("/api/v1/mentorship/mentors/" + mentorId).with(user(studentOne.getEmail()).roles("STUDENT")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.activeMenteeCount").value(1))
                 .andExpect(jsonPath("$.remainingCapacity").value(0));
 
         // Student 2 blocked because maxMentees=1 is full -> 400 Bad Request
-        mockMvc.perform(post("/api/v1/mentorship/requests")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "mentorId": %d,
-                                  "studentId": %d,
-                                  "topic": "SQL Performance"
-                                }
-                                """.formatted(mentorId, studentTwo.getId())))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/mentorship/requests").with(user(studentTwo.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "mentorId": %d,
+                          "studentId": %d,
+                          "topic": "SQL Performance"
+                        }
+                        """.formatted(mentorId, studentTwo.getId()))).andExpect(status().isBadRequest());
 
         // Mentor completes Student 1's mentorship -> frees slot
         mockMvc.perform(patch("/api/v1/mentorship/requests/" + reqOneId + "/status")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "actorUserId": %d,
-                                  "status": "COMPLETED"
-                                }
-                                """.formatted(alumniUser.getId())))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("COMPLETED"));
+                .with(user(alumniUser.getEmail()).roles("ALUMNI")).contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "status": "COMPLETED"
+                        }
+                        """)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
 
         // Student 2 can now request mentorship
-        mockMvc.perform(post("/api/v1/mentorship/requests")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "mentorId": %d,
-                                  "studentId": %d,
-                                  "topic": "SQL Performance"
-                                }
-                                """.formatted(mentorId, studentTwo.getId())))
-                .andExpect(status().isCreated())
+        mockMvc.perform(post("/api/v1/mentorship/requests").with(user(studentTwo.getEmail()).roles("STUDENT"))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {
+                          "mentorId": %d,
+                          "studentId": %d,
+                          "topic": "SQL Performance"
+                        }
+                        """.formatted(mentorId, studentTwo.getId()))).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("PENDING"));
 
         // Soft delete mentor
-        mockMvc.perform(delete("/api/v1/mentorship/mentors/" + mentorId))
+        mockMvc.perform(
+                delete("/api/v1/mentorship/mentors/" + mentorId).with(user(alumniUser.getEmail()).roles("ALUMNI")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/v1/mentorship/mentors/" + mentorId))
+        mockMvc.perform(get("/api/v1/mentorship/mentors/" + mentorId).with(user(alumniUser.getEmail()).roles("ALUMNI")))
                 .andExpect(status().isNotFound());
 
         Mentor deletedMentor = mentorRepository.findById(mentorId).orElseThrow();

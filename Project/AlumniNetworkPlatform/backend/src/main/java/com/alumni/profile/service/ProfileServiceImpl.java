@@ -27,6 +27,7 @@ import com.alumni.profile.repository.ExperienceRepository;
 import com.alumni.profile.repository.PrivacySettingRepository;
 import com.alumni.profile.repository.ProfileRepository;
 import com.alumni.profile.repository.SkillRepository;
+import com.alumni.security.CurrentUserService;
 import com.alumni.user.entity.User;
 import com.alumni.user.repository.UserRepository;
 import org.slf4j.Logger;
@@ -46,9 +47,8 @@ import java.util.stream.Collectors;
 public class ProfileServiceImpl implements ProfileService {
 
     private static final Logger log = LoggerFactory.getLogger(ProfileServiceImpl.class);
-    private static final Set<String> PROFILE_SORT_FIELDS = Set.of(
-            "id", "department", "graduationYear", "currentCompany", "createdAt"
-    );
+    private static final Set<String> PROFILE_SORT_FIELDS = Set.of("id", "department", "graduationYear",
+            "currentCompany", "createdAt");
 
     private final ProfileRepository profileRepo;
     private final UserRepository userRepo;
@@ -56,25 +56,24 @@ public class ProfileServiceImpl implements ProfileService {
     private final ExperienceRepository experienceRepo;
     private final SkillRepository skillRepo;
     private final PrivacySettingRepository privacyRepo;
+    private final CurrentUserService currentUserService;
 
-    public ProfileServiceImpl(
-            ProfileRepository profileRepo,
-            UserRepository userRepo,
-            EducationRepository educationRepo,
-            ExperienceRepository experienceRepo,
-            SkillRepository skillRepo,
-            PrivacySettingRepository privacyRepo) {
+    public ProfileServiceImpl(ProfileRepository profileRepo, UserRepository userRepo, EducationRepository educationRepo,
+            ExperienceRepository experienceRepo, SkillRepository skillRepo, PrivacySettingRepository privacyRepo,
+            CurrentUserService currentUserService) {
         this.profileRepo = profileRepo;
         this.userRepo = userRepo;
         this.educationRepo = educationRepo;
         this.experienceRepo = experienceRepo;
         this.skillRepo = skillRepo;
         this.privacyRepo = privacyRepo;
+        this.currentUserService = currentUserService;
     }
 
     @Override
     @Transactional
     public ProfileResponse createProfile(CreateProfileRequest req) {
+        currentUserService.requireOwnerOrAdmin(req.userId(), "create a profile for another user");
         User owner = userRepo.findByIdAndIsDeletedFalse(req.userId())
                 .orElseThrow(() -> new ResourceNotFoundException("Active user not found with id: " + req.userId()));
 
@@ -84,19 +83,9 @@ public class ProfileServiceImpl implements ProfileService {
 
         Profile profile = new Profile();
         profile.setUser(owner);
-        populateProfile(
-                profile,
-                req.headline(),
-                req.bio(),
-                req.department(),
-                req.graduationYear(),
-                req.currentCompany(),
-                req.designation(),
-                req.location(),
-                req.phone(),
-                req.linkedinUrl(),
-                req.githubUrl()
-        );
+        populateProfile(profile, req.headline(), req.bio(), req.department(), req.graduationYear(),
+                req.currentCompany(), req.designation(), req.location(), req.phone(), req.linkedinUrl(),
+                req.githubUrl());
 
         Profile savedProfile = profileRepo.save(profile);
 
@@ -113,7 +102,8 @@ public class ProfileServiceImpl implements ProfileService {
     public ProfileResponse getProfileById(Long profileId, boolean applyPrivacy) {
         Profile profile = requireActiveProfile(profileId);
         PrivacySetting privacy = privacyRepo.findByProfileId(profile.getId()).orElse(null);
-        return ProfileResponse.from(profile, privacy, applyPrivacy);
+        boolean effectivePrivacy = applyPrivacy && !currentUserService.isOwnerOrAdmin(profile.getUser().getId());
+        return ProfileResponse.from(profile, privacy, effectivePrivacy);
     }
 
     @Override
@@ -124,27 +114,17 @@ public class ProfileServiceImpl implements ProfileService {
         Profile profile = profileRepo.findActiveByUserIdWithUser(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found for user id: " + userId));
         PrivacySetting privacy = privacyRepo.findByProfileId(profile.getId()).orElse(null);
-        return ProfileResponse.from(profile, privacy, applyPrivacy);
+        boolean effectivePrivacy = applyPrivacy && !currentUserService.isOwnerOrAdmin(userId);
+        return ProfileResponse.from(profile, privacy, effectivePrivacy);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<ProfileResponse> getActiveProfiles(
-            String department,
-            String company,
-            Integer graduationYear,
-            boolean applyPrivacy,
-            int page,
-            int size,
-            String sortBy,
-            String sortDir) {
+    public PageResponse<ProfileResponse> getActiveProfiles(String department, String company, Integer graduationYear,
+            boolean applyPrivacy, int page, int size, String sortBy, String sortDir) {
         Pageable pageable = PaginationUtils.buildPageable(page, size, sortBy, sortDir, "id", PROFILE_SORT_FIELDS);
-        Page<Profile> profilePage = profileRepo.searchActiveProfiles(
-                TextUtils.trimToNull(department),
-                TextUtils.trimToNull(company),
-                graduationYear,
-                pageable
-        );
+        Page<Profile> profilePage = profileRepo.searchActiveProfiles(TextUtils.trimToNull(department),
+                TextUtils.trimToNull(company), graduationYear, pageable);
         if (profilePage.isEmpty()) {
             return PageResponse.from(Page.empty(pageable));
         }
@@ -153,29 +133,20 @@ public class ProfileServiceImpl implements ProfileService {
         Map<Long, PrivacySetting> privacyByProfileId = privacyRepo.findAllByProfileIdIn(profileIds).stream()
                 .collect(Collectors.toMap(ps -> ps.getProfile().getId(), Function.identity()));
 
-        Page<ProfileResponse> result = profilePage.map(
-                profile -> ProfileResponse.from(profile, privacyByProfileId.get(profile.getId()), applyPrivacy)
-        );
+        Page<ProfileResponse> result = profilePage.map(profile -> {
+            boolean effectivePrivacy = applyPrivacy && !currentUserService.isOwnerOrAdmin(profile.getUser().getId());
+            return ProfileResponse.from(profile, privacyByProfileId.get(profile.getId()), effectivePrivacy);
+        });
         return PageResponse.from(result);
     }
 
     @Override
     @Transactional
     public ProfileResponse updateProfile(Long profileId, UpdateProfileRequest req) {
-        Profile profile = requireActiveProfile(profileId);
-        populateProfile(
-                profile,
-                req.headline(),
-                req.bio(),
-                req.department(),
-                req.graduationYear(),
-                req.currentCompany(),
-                req.designation(),
-                req.location(),
-                req.phone(),
-                req.linkedinUrl(),
-                req.githubUrl()
-        );
+        Profile profile = requireOwnedActiveProfile(profileId, "update this profile");
+        populateProfile(profile, req.headline(), req.bio(), req.department(), req.graduationYear(),
+                req.currentCompany(), req.designation(), req.location(), req.phone(), req.linkedinUrl(),
+                req.githubUrl());
         Profile updated = profileRepo.save(profile);
         PrivacySetting privacy = privacyRepo.findByProfileId(updated.getId()).orElse(null);
         log.info("Updated profile id={}", updated.getId());
@@ -185,17 +156,16 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     @Transactional
     public void softDeleteProfile(Long profileId) {
-        Profile profile = requireActiveProfile(profileId);
+        Profile profile = requireOwnedActiveProfile(profileId, "delete this profile");
         profile.softDelete();
         profileRepo.save(profile);
-        log.info("Soft-deleted profile id={} (user account id={} preserved)",
-                profileId, profile.getUser().getId());
+        log.info("Soft-deleted profile id={} (user account id={} preserved)", profileId, profile.getUser().getId());
     }
 
     @Override
     @Transactional
     public EducationResponse addEducation(Long profileId, CreateEducationRequest req) {
-        Profile profile = requireActiveProfile(profileId);
+        Profile profile = requireOwnedActiveProfile(profileId, "modify education on this profile");
         if (req.startYear() != null && req.endYear() != null && req.endYear() < req.startYear()) {
             throw new BusinessRuleException("End year cannot be earlier than start year");
         }
@@ -215,24 +185,23 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional(readOnly = true)
     public List<EducationResponse> getEducations(Long profileId) {
         requireActiveProfile(profileId);
-        return educationRepo.findAllByProfileIdOrderByStartYearDesc(profileId).stream()
-                .map(EducationResponse::from)
+        return educationRepo.findAllByProfileIdOrderByStartYearDesc(profileId).stream().map(EducationResponse::from)
                 .toList();
     }
 
     @Override
     @Transactional
     public void removeEducation(Long profileId, Long educationId) {
-        requireActiveProfile(profileId);
-        Education edu = educationRepo.findByIdAndProfileId(educationId, profileId)
-                .orElseThrow(() -> new ResourceNotFoundException("Education entry not found for profile id: " + profileId));
+        requireOwnedActiveProfile(profileId, "modify education on this profile");
+        Education edu = educationRepo.findByIdAndProfileId(educationId, profileId).orElseThrow(
+                () -> new ResourceNotFoundException("Education entry not found for profile id: " + profileId));
         educationRepo.delete(edu);
     }
 
     @Override
     @Transactional
     public ExperienceResponse addExperience(Long profileId, CreateExperienceRequest req) {
-        Profile profile = requireActiveProfile(profileId);
+        Profile profile = requireOwnedActiveProfile(profileId, "modify experience on this profile");
         if (req.current() && req.endDate() != null) {
             throw new BusinessRuleException("End date must be empty when experience is marked as current");
         }
@@ -257,24 +226,23 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional(readOnly = true)
     public List<ExperienceResponse> getExperiences(Long profileId) {
         requireActiveProfile(profileId);
-        return experienceRepo.findAllByProfileIdOrderByStartDateDesc(profileId).stream()
-                .map(ExperienceResponse::from)
+        return experienceRepo.findAllByProfileIdOrderByStartDateDesc(profileId).stream().map(ExperienceResponse::from)
                 .toList();
     }
 
     @Override
     @Transactional
     public void removeExperience(Long profileId, Long experienceId) {
-        requireActiveProfile(profileId);
-        Experience exp = experienceRepo.findByIdAndProfileId(experienceId, profileId)
-                .orElseThrow(() -> new ResourceNotFoundException("Experience entry not found for profile id: " + profileId));
+        requireOwnedActiveProfile(profileId, "modify experience on this profile");
+        Experience exp = experienceRepo.findByIdAndProfileId(experienceId, profileId).orElseThrow(
+                () -> new ResourceNotFoundException("Experience entry not found for profile id: " + profileId));
         experienceRepo.delete(exp);
     }
 
     @Override
     @Transactional
     public SkillResponse addSkill(Long profileId, CreateSkillRequest req) {
-        Profile profile = requireActiveProfile(profileId);
+        Profile profile = requireOwnedActiveProfile(profileId, "modify skills on this profile");
         String skillName = req.name().trim();
         if (skillRepo.existsByProfileIdAndNameIgnoreCase(profileId, skillName)) {
             throw new DuplicateResourceException("Skill '" + skillName + "' is already added to this profile");
@@ -291,15 +259,13 @@ public class ProfileServiceImpl implements ProfileService {
     @Transactional(readOnly = true)
     public List<SkillResponse> getSkills(Long profileId) {
         requireActiveProfile(profileId);
-        return skillRepo.findAllByProfileIdOrderByNameAsc(profileId).stream()
-                .map(SkillResponse::from)
-                .toList();
+        return skillRepo.findAllByProfileIdOrderByNameAsc(profileId).stream().map(SkillResponse::from).toList();
     }
 
     @Override
     @Transactional
     public void removeSkill(Long profileId, Long skillId) {
-        requireActiveProfile(profileId);
+        requireOwnedActiveProfile(profileId, "modify skills on this profile");
         Skill skill = skillRepo.findByIdAndProfileId(skillId, profileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Skill not found for profile id: " + profileId));
         skillRepo.delete(skill);
@@ -308,22 +274,21 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     @Transactional(readOnly = true)
     public PrivacySettingResponse getPrivacySettings(Long profileId) {
-        requireActiveProfile(profileId);
-        PrivacySetting setting = privacyRepo.findByProfileId(profileId)
-                .orElseThrow(() -> new ResourceNotFoundException("Privacy settings not found for profile id: " + profileId));
+        requireOwnedActiveProfile(profileId, "view privacy settings for this profile");
+        PrivacySetting setting = privacyRepo.findByProfileId(profileId).orElseThrow(
+                () -> new ResourceNotFoundException("Privacy settings not found for profile id: " + profileId));
         return PrivacySettingResponse.from(setting);
     }
 
     @Override
     @Transactional
     public PrivacySettingResponse updatePrivacySettings(Long profileId, UpdatePrivacyRequest req) {
-        Profile profile = requireActiveProfile(profileId);
-        PrivacySetting setting = privacyRepo.findByProfileId(profileId)
-                .orElseGet(() -> {
-                    PrivacySetting created = new PrivacySetting();
-                    created.setProfile(profile);
-                    return created;
-                });
+        Profile profile = requireOwnedActiveProfile(profileId, "update privacy settings for this profile");
+        PrivacySetting setting = privacyRepo.findByProfileId(profileId).orElseGet(() -> {
+            PrivacySetting created = new PrivacySetting();
+            created.setProfile(profile);
+            return created;
+        });
 
         setting.setShowEmail(req.showEmail());
         setting.setShowPhone(req.showPhone());
@@ -338,18 +303,15 @@ public class ProfileServiceImpl implements ProfileService {
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + profileId));
     }
 
-    private void populateProfile(
-            Profile profile,
-            String headline,
-            String bio,
-            String department,
-            Integer graduationYear,
-            String currentCompany,
-            String designation,
-            String location,
-            String phone,
-            String linkedinUrl,
-            String githubUrl) {
+    private Profile requireOwnedActiveProfile(Long profileId, String actionDescription) {
+        Profile profile = requireActiveProfile(profileId);
+        currentUserService.requireOwnerOrAdmin(profile.getUser().getId(), actionDescription);
+        return profile;
+    }
+
+    private void populateProfile(Profile profile, String headline, String bio, String department,
+            Integer graduationYear, String currentCompany, String designation, String location, String phone,
+            String linkedinUrl, String githubUrl) {
         profile.setHeadline(TextUtils.trimToNull(headline));
         profile.setBio(TextUtils.trimToNull(bio));
         profile.setDepartment(TextUtils.trimToNull(department));

@@ -7,6 +7,7 @@ import com.alumni.common.exception.ResourceNotFoundException;
 import com.alumni.common.response.PageResponse;
 import com.alumni.common.util.PaginationUtils;
 import com.alumni.common.util.TextUtils;
+import com.alumni.security.CurrentUserService;
 import com.alumni.user.dto.AlumniVerificationResponse;
 import com.alumni.user.dto.AssignRoleRequest;
 import com.alumni.user.dto.RegisterUserRequest;
@@ -25,9 +26,7 @@ import com.alumni.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,22 +46,23 @@ public class UserServiceImpl implements UserService {
     private static final Set<String> PUBLIC_REGISTRATION_ROLES = Set.of("STUDENT", "ALUMNI");
     private static final Set<String> PRIVILEGED_ROLES = Set.of("ADMIN", "EVENT_REVIEWER");
     private static final Set<String> USER_SORT_FIELDS = Set.of("id", "fullName", "email", "accountStatus", "createdAt");
-    private static final Set<String> VERIFICATION_SORT_FIELDS = Set.of("id", "graduationYear", "department", "createdAt");
+    private static final Set<String> VERIFICATION_SORT_FIELDS = Set.of("id", "graduationYear", "department",
+            "createdAt");
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final AlumniVerificationRepository verificationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CurrentUserService currentUserService;
 
-    public UserServiceImpl(
-            UserRepository userRepository,
-            RoleRepository roleRepository,
-            AlumniVerificationRepository verificationRepository,
-            PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository,
+            AlumniVerificationRepository verificationRepository, PasswordEncoder passwordEncoder,
+            CurrentUserService currentUserService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.verificationRepository = verificationRepository;
         this.passwordEncoder = passwordEncoder;
+        this.currentUserService = currentUserService;
     }
 
     @Override
@@ -89,9 +89,8 @@ public class UserServiceImpl implements UserService {
         user.setEmail(normalizedEmail);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRoles(new HashSet<>(Set.of(role)));
-        user.setAccountStatus("ALUMNI".equals(requestedRole)
-                ? AccountStatus.PENDING_VERIFICATION
-                : AccountStatus.ACTIVE);
+        user.setAccountStatus(
+                "ALUMNI".equals(requestedRole) ? AccountStatus.PENDING_VERIFICATION : AccountStatus.ACTIVE);
         user.setEnabled(true);
 
         User saved = userRepository.save(user);
@@ -102,6 +101,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long id) {
+        currentUserService.requireOwnerOrAdmin(id, "view this user account");
         User user = findActiveUserOrThrow(id);
         return UserResponse.from(user);
     }
@@ -109,6 +109,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> getAllActiveUsers(int page, int size, String sortBy, String sortDir) {
+        currentUserService.requireAdmin();
         Pageable pageable = PaginationUtils.buildPageable(page, size, sortBy, sortDir, "id", USER_SORT_FIELDS);
         Page<User> userPage = userRepository.findAllByIsDeletedFalse(pageable);
         if (userPage.isEmpty()) {
@@ -119,20 +120,19 @@ public class UserServiceImpl implements UserService {
         Map<Long, User> usersWithRoles = userRepository.findAllWithRolesByIdIn(userIds).stream()
                 .collect(Collectors.toMap(User::getId, Function.identity()));
 
-        Page<UserResponse> responsePage = userPage.map(
-                u -> UserResponse.from(usersWithRoles.getOrDefault(u.getId(), u))
-        );
+        Page<UserResponse> responsePage = userPage
+                .map(u -> UserResponse.from(usersWithRoles.getOrDefault(u.getId(), u)));
         return PageResponse.from(responsePage);
     }
 
     @Override
     @Transactional
     public UserResponse updateUser(Long id, UpdateUserRequest request) {
+        currentUserService.requireOwnerOrAdmin(id, "update this user account");
         User user = findActiveUserOrThrow(id);
         String normalizedEmail = TextUtils.normalizeEmail(request.email());
 
-        if (!user.getEmail().equalsIgnoreCase(normalizedEmail)
-                && userRepository.existsByEmail(normalizedEmail)) {
+        if (!user.getEmail().equalsIgnoreCase(normalizedEmail) && userRepository.existsByEmail(normalizedEmail)) {
             throw new DuplicateResourceException("An account with email '" + normalizedEmail + "' already exists");
         }
 
@@ -147,6 +147,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void softDeleteUser(Long id) {
+        currentUserService.requireOwnerOrAdmin(id, "delete this user account");
         User user = findActiveUserOrThrow(id);
         user.softDelete();
         userRepository.save(user);
@@ -156,7 +157,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserResponse assignRole(Long targetUserId, AssignRoleRequest request) {
-        User admin = verifyAdminActor(request.adminUserId());
+        User admin = currentUserService.requireAdmin();
         User targetUser = findActiveUserOrThrow(targetUserId);
 
         String roleName = request.roleName().trim().toUpperCase();
@@ -172,6 +173,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public AlumniVerificationResponse submitVerification(Long userId, SubmitVerificationRequest request) {
+        currentUserService.requireOwnerOrAdmin(userId, "submit verification for this user");
         User user = findActiveUserOrThrow(userId);
 
         if (!user.hasRole("ALUMNI")) {
@@ -200,22 +202,19 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public AlumniVerificationResponse getVerificationByUserId(Long userId) {
+        currentUserService.requireOwnerOrAdmin(userId, "view verification details for this user");
         findActiveUserOrThrow(userId);
-        AlumniVerification verification = verificationRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Verification record not found for user id: " + userId));
+        AlumniVerification verification = verificationRepository.findByUserId(userId).orElseThrow(
+                () -> new ResourceNotFoundException("Verification record not found for user id: " + userId));
         return AlumniVerificationResponse.from(verification);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<AlumniVerificationResponse> getPendingVerifications(
-            int page,
-            int size,
-            String sortBy,
+    public PageResponse<AlumniVerificationResponse> getPendingVerifications(int page, int size, String sortBy,
             String sortDir) {
-        Pageable pageable = PaginationUtils.buildPageable(
-                page, size, sortBy, sortDir, "id", VERIFICATION_SORT_FIELDS
-        );
+        currentUserService.requireAdmin();
+        Pageable pageable = PaginationUtils.buildPageable(page, size, sortBy, sortDir, "id", VERIFICATION_SORT_FIELDS);
         Page<AlumniVerificationResponse> results = verificationRepository
                 .findAllByStatusAndUserIsDeletedFalse(VerificationStatus.PENDING, pageable)
                 .map(AlumniVerificationResponse::from);
@@ -225,41 +224,32 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public AlumniVerificationResponse reviewVerification(Long userId, ReviewVerificationRequest request) {
-        User admin = verifyAdminActor(request.adminUserId());
+        User admin = currentUserService.requireAdmin();
         if (request.status() == VerificationStatus.PENDING) {
             throw new BusinessRuleException("Review status must be APPROVED or REJECTED");
         }
 
         User targetUser = findActiveUserOrThrow(userId);
-        AlumniVerification verification = verificationRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Verification record not found for user id: " + userId));
+        AlumniVerification verification = verificationRepository.findByUserId(userId).orElseThrow(
+                () -> new ResourceNotFoundException("Verification record not found for user id: " + userId));
 
         verification.setStatus(request.status());
         verification.setReviewedBy(admin);
         verification.setRemarks(TextUtils.trimToNull(request.remarks()));
         verification.setReviewedAt(Instant.now());
 
-        targetUser.setAccountStatus(request.status() == VerificationStatus.APPROVED
-                ? AccountStatus.ACTIVE
-                : AccountStatus.REJECTED);
+        targetUser.setAccountStatus(
+                request.status() == VerificationStatus.APPROVED ? AccountStatus.ACTIVE : AccountStatus.REJECTED);
 
         userRepository.save(targetUser);
         AlumniVerification saved = verificationRepository.save(verification);
-        log.info("Admin id={} reviewed verification for user id={} with status={}",
-                admin.getId(), userId, request.status());
+        log.info("Admin id={} reviewed verification for user id={} with status={}", admin.getId(), userId,
+                request.status());
         return AlumniVerificationResponse.from(saved);
     }
 
     private User findActiveUserOrThrow(Long id) {
         return userRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
-    }
-
-    private User verifyAdminActor(Long adminUserId) {
-        User actor = findActiveUserOrThrow(adminUserId);
-        if (!actor.hasRole("ADMIN")) {
-            throw new ForbiddenOperationException("Only an active ADMIN user can perform this action");
-        }
-        return actor;
     }
 }

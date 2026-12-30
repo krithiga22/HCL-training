@@ -21,11 +21,7 @@ public final class PaginationUtils {
     }
 
     public static Map<Long, Long> toCountMap(List<Object[]> groupedRows) {
-        return groupedRows.stream()
-                .collect(Collectors.toMap(
-                        row -> (Long) row[0],
-                        row -> (Long) row[1]
-                ));
+        return groupedRows.stream().collect(Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
     }
 
     public static Pageable buildPageable(int page, int size, Sort sort) {
@@ -38,18 +34,12 @@ public final class PaginationUtils {
         return PageRequest.of(page, size, sort);
     }
 
-    public static Pageable buildPageable(
-            int page,
-            int size,
-            String sortBy,
-            String sortDir,
-            String defaultSortBy,
+    public static Pageable buildPageable(int page, int size, String sortBy, String sortDir, String defaultSortBy,
             Set<String> allowedSortFields) {
         String resolvedField = (sortBy == null || sortBy.isBlank()) ? defaultSortBy : sortBy.trim();
         if (!allowedSortFields.contains(resolvedField)) {
             throw new BusinessRuleException(
-                    "Invalid sortBy field '" + resolvedField + "'. Allowed fields: " + allowedSortFields
-            );
+                    "Invalid sortBy field '" + resolvedField + "'. Allowed fields: " + allowedSortFields);
         }
 
         Sort.Direction direction;
@@ -64,5 +54,11 @@ public final class PaginationUtils {
         }
 
         return buildPageable(page, size, Sort.by(direction, resolvedField));
+    }
+
+    public static Pageable buildDescDefaultPageable(int page, int size, String sortBy, String sortDir,
+            String defaultSortBy, Set<String> allowedSortFields) {
+        String resolvedDir = (sortDir == null || sortDir.isBlank()) ? "DESC" : sortDir;
+        return buildPageable(page, size, sortBy, resolvedDir, defaultSortBy, allowedSortFields);
     }
 }
