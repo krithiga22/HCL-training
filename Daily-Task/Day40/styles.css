@@ -1,0 +1,39 @@
+/* Custom Bootstrap primary theme colour (Deep Teal instead of default blue) */
+:root {
+    --bs-primary: #0f766e;
+    --bs-primary-rgb: 15, 118, 110;
+    --bs-primary-bg-subtle: #ccfbf1;
+    --bs-primary-text-emphasis: #115e59;
+    --bs-link-color: #0f766e;
+    --bs-link-hover-color: #115e59;
+    --brand-primary-dark: #115e59;
+    --brand-primary-darker: #134e4a;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-bg: var(--brand-primary-dark);
+    --bs-btn-hover-border-color: var(--brand-primary-dark);
+    --bs-btn-active-bg: var(--brand-primary-darker);
+    --bs-btn-active-border-color: var(--brand-primary-darker);
+}
+
+.brand-badge {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, var(--brand-primary-darker), var(--bs-primary));
+}
+
+.hero-eyebrow {
+    color: #ccfbf1;
+    letter-spacing: 0.06em;
+}
+
+.hero-subtitle {
+    max-width: 650px;
+    color: #e6fffa;
+}
