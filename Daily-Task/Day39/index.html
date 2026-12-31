@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Register for the HCL Tech Alumni & Developer Summit 2027. Choose your track, date, and attendance mode.">
+    <title>Event Registration — TechConnect Summit 2027</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a class="skip-link" href="#registration">Skip to registration form</a>
+
+    <!-- Flexbox Navbar -->
+    <header class="site-header">
+        <div class="container navbar">
+            <a class="brand" href="#top">
+                <span class="brand-mark" aria-hidden="true">TC</span>
+                <span>TechConnect 2027</span>
+            </a>
+
+            <nav aria-label="Primary navigation">
+                <ul class="nav-links">
+                    <li><a href="#events">Sessions</a></li>
+                    <li><a href="#registration">Register</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- Hero Section -->
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="container hero-content">
+                <p class="eyebrow">Annual Developer &amp; Alumni Event</p>
+                <h1 id="hero-title">Event Registration</h1>
+                <p class="hero-subtitle">
+                    Reserve your seat for hands-on workshops, architecture talks, and networking with engineers across tracks.
+                </p>
+                <a class="btn btn-primary" href="#registration">Reserve Your Seat</a>
+            </div>
+        </section>
+
+        <!-- Grid Card Layout -->
+        <section id="events" class="container section" aria-labelledby="events-title">
+            <div class="section-heading">
+                <h2 id="events-title">Featured Event Tracks</h2>
+                <p>Pick a session that matches your goals, then complete the form below.</p>
+            </div>
+
+            <div class="card-grid">
+                <article class="card">
+                    <span class="badge">Backend</span>
+                    <h3>Java &amp; Spring Boot</h3>
+                    <p>Build secure REST APIs, clean modular monoliths, and structured monitoring from scratch.</p>
+                    <p class="card-meta"><strong>Time:</strong> 10:00 AM – 12:00 PM</p>
+                </article>
+
+                <article class="card">
+                    <span class="badge badge-accent">Frontend</span>
+                    <h3>Accessible Modern Web</h3>
+                    <p>Master semantic HTML5, responsive CSS Grid and Flexbox layouts, and Lighthouse audits.</p>
+                    <p class="card-meta"><strong>Time:</strong> 1:30 PM – 3:30 PM</p>
+                </article>
+
+                <article class="card">
+                    <span class="badge badge-success">Quality</span>
+                    <h3>Testing &amp; Architecture</h3>
+                    <p>Apply SOLID principles, practical design patterns, and automated testing strategies.</p>
+                    <p class="card-meta"><strong>Time:</strong> 4:00 PM – 5:30 PM</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Validated Registration Form -->
+        <section id="registration" class="container section" aria-labelledby="form-title">
+            <div class="form-card">
+                <div class="section-heading">
+                    <h2 id="form-title">Register Now</h2>
+                    <p>Fields marked with <span class="required-mark" aria-hidden="true">*</span><span class="sr-only">an asterisk</span> are required.</p>
+                </div>
+
+                <form id="event-form" action="#registration" method="get">
+                    <div class="form-grid">
+                        <!-- Full Name -->
+                        <div class="form-group">
+                            <label for="full-name">Full Name <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="text"
+                                id="full-name"
+                                name="fullName"
+                                required
+                                minlength="2"
+                                maxlength="80"
+                                autocomplete="name"
+                                placeholder="e.g., Ananya Sharma">
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label for="email">Email Address <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                required
+                                autocomplete="email"
+                                placeholder="you@example.com"
+                                aria-describedby="email-hint">
+                            <p class="field-hint" id="email-hint">Confirmation will be sent to this address.</p>
+                        </div>
+
+                        <!-- Phone Pattern -->
+                        <div class="form-group">
+                            <label for="phone">Phone Number <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                required
+                                pattern="^[+]?[0-9]{10,13}$"
+                                autocomplete="tel"
+                                placeholder="+919876543210"
+                                aria-describedby="phone-hint">
+                            <p class="field-hint" id="phone-hint">Enter 10 to 13 digits, optionally starting with +.</p>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="form-group">
+                            <label for="event-date">Preferred Event Date <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input
+                                type="date"
+                                id="event-date"
+                                name="eventDate"
+                                required
+                                min="2027-01-01"
+                                aria-describedby="event-date-hint">
+                            <p class="field-hint" id="event-date-hint">Select a date on or after 2027-01-01.</p>
+                        </div>
+
+                        <!-- Select Dropdown -->
+                        <div class="form-group form-group-full">
+                            <label for="track">Select Track <span class="required-mark" aria-hidden="true">*</span></label>
+                            <select
+                                id="track"
+                                name="track"
+                                required>
+                                <option value="">-- Choose a session track --</option>
+                                <option value="java-spring">Java &amp; Spring Boot</option>
+                                <option value="accessible-web">Accessible Modern Web</option>
+                                <option value="testing-arch">Testing &amp; Architecture</option>
+                                <option value="full-day-pass">All-Tracks Full Day Pass</option>
+                            </select>
+                        </div>
+
+                        <!-- Radio Group -->
+                        <fieldset class="form-group form-group-full choice-group">
+                            <legend>Attendance Mode <span class="required-mark" aria-hidden="true">*</span></legend>
+                            <div class="choice-list">
+                                <label class="choice-item" for="mode-in-person">
+                                    <input type="radio" id="mode-in-person" name="attendanceMode" value="In-Person" required>
+                                    <span>In-Person</span>
+                                </label>
+                                <label class="choice-item" for="mode-virtual">
+                                    <input type="radio" id="mode-virtual" name="attendanceMode" value="Virtual">
+                                    <span>Virtual (Live Stream)</span>
+                                </label>
+                                <label class="choice-item" for="mode-hybrid">
+                                    <input type="radio" id="mode-hybrid" name="attendanceMode" value="Hybrid">
+                                    <span>Hybrid</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- Checkbox Group -->
+                        <fieldset class="form-group form-group-full choice-group">
+                            <legend>Optional Workshop Add-ons</legend>
+                            <div class="choice-list">
+                                <label class="choice-item" for="addon-resume">
+                                    <input type="checkbox" id="addon-resume" name="addons" value="Resume Clinic">
+                                    <span>Resume Clinic</span>
+                                </label>
+                                <label class="choice-item" for="addon-lunch">
+                                    <input type="checkbox" id="addon-lunch" name="addons" value="Networking Lunch">
+                                    <span>Networking Lunch</span>
+                                </label>
+                                <label class="choice-item" for="addon-swag">
+                                    <input type="checkbox" id="addon-swag" name="addons" value="Event Kit">
+                                    <span>Event Kit</span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- Required Consent Checkbox -->
+                        <div class="form-group form-group-full">
+                            <label class="choice-item consent-item" for="terms">
+                                <input
+                                    type="checkbox"
+                                    id="terms"
+                                    name="terms"
+                                    required>
+                                <span>I agree to the event code of conduct and confirm the details above are accurate. <span class="required-mark" aria-hidden="true">*</span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Submit Registration</button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="site-footer">
+        <div class="container footer-content">
+            <p>&copy; 2027 TechConnect Summit. Built with semantic HTML5, CSS Grid, and Flexbox.</p>
+            <p>Questions? Email <a href="mailto:events@techconnect.example.com">events@techconnect.example.com</a></p>
+        </div>
+    </footer>
+</body>
+</html>
